@@ -1,0 +1,24 @@
+# Чекліст: Notifications & Preferences — перемикачі змінюються і зберігаються
+appId: ${APP_ID}
+name: Notification preferences persist
+tags: [notifications, checklist, NOT-01, NOT-05]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Notifications & Preferences"
+- assertVisible: "Disable Microphone"
+- assertVisible: "All notifications"
+- assertVisible: "Fall Detection"
+- assertVisible: "Tamper Alerts"
+- assertVisible: "Battery Warnings"
+- assertVisible: "Geofence Alerts"
+- assertVisible: "Emergency Audio Detection"
+- scrollUntilVisible: { element: "Enable Silent Hours", direction: DOWN }
+- assertVisible: "Enable Silent Hours"
+- tapOn: { text: "Geofence Alerts" }
+- takeScreenshot: notif_prefs_changed
+- back
+- tapOn: "Notifications & Preferences"
+- takeScreenshot: notif_prefs_reopened
+# Повертаємо як було
+- tapOn: { text: "Geofence Alerts" }

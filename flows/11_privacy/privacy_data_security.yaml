@@ -1,0 +1,44 @@
+# Чекліст: Kids Policy & Consent / Privacy — пошук, Data Sharing Permissions,
+#          Kids Policy Compliance, Data Retention Controls, Data Access Reports
+appId: ${APP_ID}
+name: Privacy & Data Security
+tags: [privacy, checklist, SET-03, SET-04, CON-01, CON-04]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Privacy & Data Security"
+# Пошук
+- tapOn: "Search here"
+- inputText: "retention"
+- hideKeyboard
+- assertVisible: "Data Retention Controls"
+# пошук має фільтрувати список (м'яка перевірка, щоб перевірити решту екранів)
+- assertNotVisible: { text: "Data Sharing Permissions", optional: true }
+- tapOn: "retention"
+- eraseText
+- hideKeyboard
+# Data Sharing Permissions: усі три згоди на місці
+- tapOn: "Data Sharing Permissions"
+- assertVisible: "Location Tracking"
+- assertVisible: "Audio Recording"
+- assertVisible: "AI Processing"
+- takeScreenshot: privacy_data_sharing
+- back
+# Kids Policy Compliance
+- tapOn: "Kids Policy Compliance"
+- assertVisible: "COPPA Compliance"
+- back
+# Data Retention Controls має відрізнятися від Kids Policy Compliance
+- tapOn: "Data Retention Controls"
+- takeScreenshot: privacy_data_retention
+- assertNotVisible: "COPPA Compliance"
+- back
+# Data Access Reports: Last month + PDF -> завантаження без сирої помилки
+- tapOn: "Data Access Reports"
+- tapOn: "Pick date"
+- tapOn: "Last month"
+- scrollUntilVisible: { element: "PDF", direction: DOWN, timeout: 20000 }
+- tapOn: "PDF"
+- tapOn: "Download Data Access Reports"
+- takeScreenshot: privacy_download_report
+- assertNotVisible: ".*consent_required.*"

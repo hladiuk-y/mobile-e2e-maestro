@@ -1,0 +1,34 @@
+# PAIR-03: повторний пейрінг уже прив'язаного пристрою -> «duplicate device», без глухого кута
+appId: ${APP_ID}
+name: PAIR-03 Duplicate device pairing
+tags: [checklist, PAIR-03, devices, mock]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: "Devices"
+- tapOn: "Add new device"
+# екран пейрингу відкривається з затримкою, а інколи перший тап не спрацьовує
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "Let's connect your device"
+    commands:
+      - tapOn: "Add new device"
+- extendedWaitUntil:
+    visible: "Let's connect your device"
+    timeout: 15000
+- tapOn: "Start Pairing"
+- extendedWaitUntil:
+    visible: ${MOCK_DEVICE}
+    timeout: 30000
+- tapOn: ${MOCK_DEVICE}
+- waitForAnimationToEnd
+- takeScreenshot: PAIR-03_duplicate
+# Очікуємо пояснення, а не другий такий самий пристрій
+- assertNotVisible: "Device paired successfully"
+- assertVisible: ".*(already|duplicate|paired|assigned).*"

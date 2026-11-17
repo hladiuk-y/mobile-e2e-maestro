@@ -1,0 +1,6 @@
+.DS_Store
+report.xml
+reports/
+_to_delete/
+.qa_account
+.manual_mailbox*

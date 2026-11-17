@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+name: NOT-09 All notifications master toggle
+tags: [notifications, checklist, NOT-01]
+# Стан перемикачів у UI не читається (кастомні тогли) — перевірка візуальна за скриншотами:
+# NOT-09_all_on (усі ON), NOT-09_all_off (усі OFF). Наприкінці вмикаємо All назад.
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Notifications & Preferences"
+- extendedWaitUntil: { visible: "All notifications", timeout: 10000 }
+- tapOn: { rightOf: "All notifications", below: "Disable Microphone", above: "No movement" }  # без обмежень тапало кнопку Recents системної навбари
+- waitForAnimationToEnd
+- takeScreenshot: NOT-09_after_tap_1
+- tapOn: { rightOf: "All notifications", below: "Disable Microphone", above: "No movement" }  # без обмежень тапало кнопку Recents системної навбари
+- waitForAnimationToEnd
+- takeScreenshot: NOT-09_after_tap_2

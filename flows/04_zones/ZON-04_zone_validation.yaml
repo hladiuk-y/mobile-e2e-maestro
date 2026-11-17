@@ -1,0 +1,22 @@
+# ZON-04: порожня назва зони -> зону не створено, є пояснення
+appId: ${APP_ID}
+name: ZON-04 Zone form validation
+tags: [checklist, ZON-04, zones]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_zones.yaml
+- tapOn: "Create new zone"
+- runFlow:
+    when: { visible: "Start by searching.*" }
+    commands:
+      - tapOn: { text: ".*Add Zone", below: "Start by searching.*" }
+- extendedWaitUntil: { visible: "Search here", timeout: 15000 }
+- tapOn: { point: "50%,45%" }
+- extendedWaitUntil: { visible: "New zone", timeout: 15000 }
+- tapOn: "Safe"
+- tapOn: "100"
+- tapOn: "Create zone"
+- waitForAnimationToEnd
+- takeScreenshot: ZON-04_empty_name
+# Або кнопка неактивна (лишаємось у формі), або є текст помилки
+- assertVisible: "New zone"

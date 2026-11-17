@@ -1,0 +1,34 @@
+# DEV-01: профіль дитини (ім'я, вік) у Device settings — редагування зберігається
+appId: ${APP_ID}
+name: DEV-01 Edit child profile
+tags: [checklist, DEV-01, devices, mock]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- extendedWaitUntil: { visible: "Device settings", timeout: 15000 }
+- tapOn: ".*General Info"
+- tapOn: ${CHILD_NAME}
+- eraseText
+- inputText: "AutoKidEdit"
+- hideKeyboard
+- scrollUntilVisible: { element: ".*(Save changes|Save)", direction: DOWN }
+- tapOn: ".*(Save changes|Save)"
+- back
+- tapOn: "Devices"
+- assertVisible: "AutoKidEdit"
+# Повертаємо ім'я, щоб прибирання знайшло пристрій
+- tapOn: "AutoKidEdit"
+- tapOn: ".*General Info"
+- tapOn: "AutoKidEdit"
+- eraseText
+- inputText: ${CHILD_NAME}
+- hideKeyboard
+- scrollUntilVisible: { element: ".*(Save changes|Save)", direction: DOWN }
+- tapOn: ".*(Save changes|Save)"
+- back

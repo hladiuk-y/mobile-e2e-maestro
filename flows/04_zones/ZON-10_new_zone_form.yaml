@@ -1,0 +1,46 @@
+appId: ${APP_ID}
+name: ZON-10 New zone form fields (no save)
+tags: [zones, checklist, ZON-01, ZON-02]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_zones.yaml
+- assertVisible: "Zones"
+- assertVisible: "Guardians"
+- assertVisible: "Feed"
+- assertVisible: "Map"
+- tapOn: "Create new zone"
+- runFlow:
+    when: { visible: "Start by searching.*" }
+    commands:
+      - tapOn: { text: ".*Add Zone", below: "Start by searching.*" }
+- extendedWaitUntil: { visible: "Search here", timeout: 15000 }
+- tapOn: "Search here"
+- inputText: "Lima"
+- extendedWaitUntil: { visible: "Peru", timeout: 15000 }
+- assertVisible: "Cyprus"
+# не { text: "Lima", above: "Peru" } — так влучало в саме поле пошуку з текстом "Lima"
+- tapOn: "Lima, Peru"
+- waitForAnimationToEnd
+- runFlow:
+    when: { notVisible: "New zone" }
+    commands:
+      - tapOn: { point: "50%,52%" }
+- extendedWaitUntil: { visible: "New zone", timeout: 15000 }
+- assertVisible: ".*-?\\d+\\.\\d+, -?\\d+\\.\\d+"
+- assertVisible: "Zone type"
+- assertVisible: "Safe"
+- assertVisible: "Panic"
+- assertVisible: "Zone's name"
+- assertVisible: "Choose a radius"
+- assertVisible: "50"
+- assertVisible: "100"
+- assertVisible: "300"
+- assertVisible: "500"
+- assertVisible: "1km"
+- assertVisible: "Disable Microphone"
+- assertVisible: { text: "Create zone", enabled: false }
+- tapOn: "Panic"
+- tapOn: "300"
+- takeScreenshot: ZON-10_form
+- tapOn: { rightOf: "New zone" }
+- assertNotVisible: "Zone type"

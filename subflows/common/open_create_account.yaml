@@ -1,0 +1,16 @@
+# Чистий запуск -> Welcome -> Create Account
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Create Account"
+    timeout: 10000

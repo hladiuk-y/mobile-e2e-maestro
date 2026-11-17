@@ -1,0 +1,22 @@
+# AUTH-03: реєстрація з уже зареєстрованим email -> «This email/phone is already registered»
+appId: ${APP_ID}
+name: AUTH-03 Duplicate account
+tags: [checklist, AUTH-03, validation]
+---
+- runFlow: ../../subflows/common/open_create_account.yaml
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: ${EMAIL}
+- tapOn: "Create a strong password"
+- inputText: "Valid#2026"
+- hideKeyboard
+- waitForAnimationToEnd
+- tapOn: { text: "Repeat a strong password", below: "Repeat password" }
+- inputText: "Valid#2026"
+- hideKeyboard
+- tapOn: { text: "Create account", below: "Repeat password" }
+- waitForAnimationToEnd
+- takeScreenshot: AUTH-03_duplicate
+- assertNotVisible: "Enter Code"
+# Android показує "Email / Phone number already used" — приймаємо обидва формулювання
+- assertVisible: "(?i).*(already registered|already used).*"

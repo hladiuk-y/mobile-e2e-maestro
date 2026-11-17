@@ -1,0 +1,36 @@
+# ГАРДІАН (емулятор): реєстрація з поштою G_EMAIL до першого екрана ПІСЛЯ згоди.
+# Нічого не перевіряє — лише доводить до: запрошення / вибір плану / профіль / пейрінг.
+# Потрібно: G_EMAIL, G_MAIL_PASSWORD, PASSWORD
+appId: ${APP_ID}
+---
+- runScript:
+    file: ../../scripts/mail_login.js
+    env: { MAIL_ADDRESS: "${G_EMAIL}", MAIL_PASSWORD: "${G_MAIL_PASSWORD}" }
+- runFlow: ../signup/create_account.yaml
+- runFlow: ../signup/verify_email_code.yaml
+- runFlow: ../signup/consent_in_app.yaml
+- runFlow: ../signup/consent_via_email_link.yaml
+# проміжні екрани до запрошення (порядок може змінюватися)
+- repeat:
+    while:
+      notVisible: ".*[Ii]nvit.*|Choose a plan to continue|Let's connect your device|Devices"
+    times: 4
+    commands:
+      - runFlow:
+          when: { visible: "Check your inbox or SMS" }
+          commands:
+            - tapOn: "I have confirmed via email/SMS"
+            - tapOn: "Accept"
+            - waitForAnimationToEnd
+      - runFlow:
+          when: { visible: "Account Created!" }
+          commands:
+            - scrollUntilVisible: { element: "Continue", direction: DOWN, timeout: 20000, visibilityPercentage: 60 }
+            - tapOn: "Continue"
+      - runFlow:
+          when: { visible: "Complete your profile" }
+          commands:
+            - runFlow: { file: ../onboarding/complete_profile.yaml, env: { FULL_NAME: Guardian } }
+      - extendedWaitUntil:
+          visible: ".*[Ii]nvit.*|Choose a plan to continue|Let's connect your device|Devices|Check your inbox or SMS|Account Created!|Complete your profile"
+          timeout: 20000

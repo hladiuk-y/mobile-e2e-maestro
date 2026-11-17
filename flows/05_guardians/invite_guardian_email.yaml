@@ -1,0 +1,32 @@
+# Чекліст: Guardians — інвайт за email, pending-статус, лист з інвайтом приходить
+appId: ${APP_ID}
+name: Invite guardian by email
+tags: [guardians, mock, email, checklist, GRD-01]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runScript: ../../scripts/mail_create.js
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: "More"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Guardians"
+- tapOn: ".*Invite guardian"
+- tapOn: { below: "Email or phone", index: 0 }
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn: { text: "All|AutoKid.*", below: "Choose the device", index: 0 }
+- tapOn: "Send invite"
+- extendedWaitUntil:
+    visible: "Pending"
+    timeout: 20000
+# Лист з інвайтом
+- runScript:
+    file: ../../scripts/mail_wait.js
+    env:
+      SUBJECT: "invit"
+      MODE: link
+- takeScreenshot: guardian_invite_pending

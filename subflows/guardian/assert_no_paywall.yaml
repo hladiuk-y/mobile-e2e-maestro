@@ -1,0 +1,7 @@
+# Перевірка: на поточному екрані немає пейволу / вибору плану
+appId: ${APP_ID}
+---
+- waitForAnimationToEnd
+- assertNotVisible: "Choose a plan to continue"
+- assertNotVisible: "Choose Your Plan"
+- assertNotVisible: ".*[Ss]ubscription has expired.*"

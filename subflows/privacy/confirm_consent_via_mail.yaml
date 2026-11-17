@@ -1,0 +1,46 @@
+# Підтверджує згоду, коли застосунок показує "Check your inbox or SMS":
+# бере найсвіжіший лист "Parental Consent" з mail.tm, відкриває посилання, приймає політику у браузері,
+# повертається в застосунок, ставить "I have confirmed via email/SMS" -> Accept.
+# Потрібно: попередньо виконаний ../common/mailbox_login.yaml (EMAIL, MAIL_PASSWORD)
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Check your inbox or SMS"
+    timeout: 20000
+- runScript:
+    file: ../../scripts/mail_wait.js
+    env:
+      SUBJECT: "Parental Consent"
+      MODE: link
+      NEW_ONLY: "true"
+- openLink: ${output.link}
+- runFlow:
+    when: { visible: "Accept & continue" }
+    commands:
+      - tapOn: "Accept & continue"
+- runFlow:
+    when: { visible: "No thanks" }
+    commands:
+      - tapOn: "No thanks"
+- extendedWaitUntil:
+    visible: ".*Privacy Policy.*"
+    timeout: 30000
+- scrollUntilVisible:
+    element: ".*read and agree.*"
+    direction: DOWN
+    timeout: 30000
+    visibilityPercentage: 50
+    centerElement: true
+- tapOn: ".*read and agree.*"
+- tapOn: "Accept"
+- extendedWaitUntil:
+    visible: "Consent confirmed"
+    timeout: 20000
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Check your inbox or SMS"
+    timeout: 10000
+- tapOn: "I have confirmed via email/SMS"
+- tapOn: "Accept"
+- waitForAnimationToEnd

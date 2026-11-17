@@ -1,0 +1,10 @@
+# Закриває системні запити дозволів Android ("Don't allow"), якщо вони з'явились
+appId: ${APP_ID}
+---
+- repeat:
+    while:
+      visible: "(?i)(don.t allow|deny|не дозволяти|заборонити)"
+    times: 6
+    commands:
+      - tapOn: "(?i)(don.t allow|deny|не дозволяти|заборонити)"
+      - waitForAnimationToEnd

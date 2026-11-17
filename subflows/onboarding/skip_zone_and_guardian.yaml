@@ -1,0 +1,22 @@
+# Add Zone -> Skip, Invite Guardians -> Skip, Great job! -> фініш
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Add Zone"
+    timeout: 15000
+- tapOn: "Skip for now"
+- extendedWaitUntil:
+    visible: "Invite Guardians"
+    timeout: 15000
+- tapOn: "Skip for now"
+- extendedWaitUntil:
+    visible: "Great job!"
+    timeout: 15000
+# Кнопка внизу екрана Great job! (очікуваний текст — "Finish setup")
+- scrollUntilVisible:
+    element: "Finish setup"
+    direction: DOWN
+- tapOn: "Finish setup"
+- extendedWaitUntil:
+    visible: "Activity"
+    timeout: 20000

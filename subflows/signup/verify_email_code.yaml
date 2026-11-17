@@ -1,0 +1,15 @@
+# Enter Code: код з листа "Email Verification"
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Enter Code"
+    timeout: 15000
+- runScript:
+    file: ../../scripts/mail_wait.js
+    env:
+      SUBJECT: "Email Verification"
+      MODE: code
+- tapOn: "Enter 6-digit code"
+- inputText: ${output.code}
+- hideKeyboard
+- tapOn: "Verify code"

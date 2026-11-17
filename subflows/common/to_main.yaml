@@ -1,0 +1,24 @@
+# Повертає на головні екрани застосунку (з нижньою панеллю), закриваючи вкладені екрани / візард
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: false
+- runFlow: dismiss_policy.yaml
+- repeat:
+    while:
+      notVisible: "Activity"
+    times: 5
+    commands:
+      - runFlow: dismiss_policy.yaml
+      - runFlow:
+          when:
+            visible: "Skip for now"
+          commands:
+            - tapOn: "Skip for now"
+      - runFlow:
+          when:
+            notVisible: "Skip for now"
+          commands:
+            - back
+      - waitForAnimationToEnd
+- runFlow: dismiss_policy.yaml

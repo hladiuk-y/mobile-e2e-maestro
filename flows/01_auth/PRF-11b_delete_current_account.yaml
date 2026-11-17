@@ -1,0 +1,58 @@
+# PRF-11b (крок 2 з 2): видаляє акаунт, у який зараз залогінений додаток (створений PRF-11a),
+# і перевіряє, що відбувається після видалення (краш, Welcome, повторний логін).
+# Додаток НЕ скидається (без clearState) — інакше втратиться сесія нового акаунта.
+# ЗАПОБІЖНИК: якщо залогінений основний тестовий акаунт (${EMAIL}, тобто QA_EMAIL) — тест зупиняється.
+appId: ${APP_ID}
+name: PRF-11b Delete current account (step 2 of 2)
+tags: [checklist, PRF-06, own-account]
+env:
+  PASSWORD: ${NEW_ACCOUNT_PASSWORD}
+  AVATAR: AU
+onFlowComplete:
+  - runFlow: ../../subflows/common/cancel_play_subscription.yaml
+---
+- launchApp
+- extendedWaitUntil: { visible: "Activity", timeout: 30000 }
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+# аватар з ініціалами в правому верхньому куті (ім'я акаунта може бути будь-яким — тапаємо за координатою)
+- tapOn: { point: "89%,6%" }
+- extendedWaitUntil: { visible: "Profile & Account", timeout: 15000 }
+- tapOn: "Profile & Account"
+- extendedWaitUntil: { visible: "Profile Information", timeout: 10000 }
+# Запобіжник: не видаляти основний тестовий акаунт
+- assertNotVisible: { text: "${EMAIL}", label: "Залогінений ОСНОВНИЙ акаунт — видалення скасовано. Спершу запусти PRF-11a" }
+# Запам'ятовуємо пошту акаунта для перевірки повторного логіну
+- copyTextFrom: { below: "Email", index: 0 }
+- evalScript: ${output.deletedEmail = maestro.copiedText; console.log('=== PRF-11 DELETING === ' + maestro.copiedText)}
+
+- scrollUntilVisible: { element: "Delete Account", direction: DOWN }
+- tapOn: "Delete Account"
+- extendedWaitUntil: { visible: "Delete your profile\\?", timeout: 10000 }
+- takeScreenshot: PRF-11b_01_delete_dialog
+- tapOn: "Delete profile"
+- waitForAnimationToEnd
+- takeScreenshot: PRF-11b_02_after_delete_tap
+
+# Після видалення: Welcome або екран Sign in, без крашу
+- extendedWaitUntil: { visible: "Create account|Sign up|Sign In", timeout: 20000 }
+- takeScreenshot: PRF-11b_03_welcome
+- assertNotVisible: { text: ".*(keeps stopping|has stopped|isn't responding).*", label: "Системний діалог краша" }
+
+# Перезапуск: сесії немає, видалений акаунт не логіниться (пароль не важливий — акаунта вже не має існувати)
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: "Create account|Sign In", timeout: 20000 }
+- assertNotVisible: "Activity"
+- runFlow:
+    when: { notVisible: "Forgot password\\?" }
+    commands:
+      - tapOn: "Sign In"
+- extendedWaitUntil: { visible: "Forgot password\\?", timeout: 10000 }
+- tapOn: "Enter your email address"
+- inputText: ${output.deletedEmail}
+- tapOn: "Enter your password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: { text: "Sign In", below: "Forgot password\\?" }
+- waitForAnimationToEnd
+- takeScreenshot: PRF-11b_04_login_deleted
+- assertNotVisible: { text: "Activity", label: "Видалений акаунт не має логінитись" }

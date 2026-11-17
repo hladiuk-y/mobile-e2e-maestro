@@ -1,0 +1,25 @@
+# Чекліст: ALR-04, GPS-02 — Activity -> Map: карта і Activity Replay (якщо є маршрут)
+appId: ${APP_ID}
+name: RPT-03 Activity map and replay
+tags: [checklist, reports, mock, ALR-04, GPS-02]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- runFlow: ../../subflows/common/to_main.yaml
+- tapOn: "Activity"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Map"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- assertVisible: "Satellite"
+- runFlow:
+    when: { visible: ".*Activity Replay" }
+    commands:
+      - tapOn: ".*Activity Replay"
+      - waitForAnimationToEnd
+      - takeScreenshot: RPT-03_replay
+- takeScreenshot: RPT-03_map

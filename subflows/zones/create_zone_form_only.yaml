@@ -1,0 +1,27 @@
+# Як create_zone.yaml, але без тапу "Create new zone" (екран уже відкрито)
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      visible: "Start by searching.*"
+    commands:
+      - tapOn:
+          text: ".*Add Zone"
+          below: "Start by searching.*"
+- extendedWaitUntil: { visible: "Search here", timeout: 15000 }
+- tapOn: "Search here"
+- inputText: "Lima"
+- extendedWaitUntil: { visible: "Peru", timeout: 15000 }
+- tapOn: ".*Peru.*"
+- waitForAnimationToEnd
+- runFlow:
+    when: { notVisible: "New zone" }
+    commands:
+      - tapOn: { point: "50%,52%" }
+- extendedWaitUntil: { visible: "New zone", timeout: 15000 }
+- tapOn: ${ZONE_TYPE}
+- tapOn: "Enter zone name"
+- inputText: ${ZONE_NAME}
+- hideKeyboard
+- tapOn: ${ZONE_RADIUS}
+- tapOn: "Create zone"

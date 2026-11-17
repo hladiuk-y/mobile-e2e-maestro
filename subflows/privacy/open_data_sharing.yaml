@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- runFlow: open_privacy.yaml
+- tapOn: "Data Sharing Permissions"
+- extendedWaitUntil:
+    visible: "Location Tracking"
+    timeout: 15000

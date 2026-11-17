@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+name: PAIR-07 Pairing search screen lists devices and can be closed
+tags: [devices, pairing, mock, checklist, PAIR-01]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: "Devices"
+- tapOn: "All"
+- tapOn: ".*Add new device"
+- extendedWaitUntil: { visible: "Let's connect your device", timeout: 15000 }
+- assertVisible: "Turn on Bluetooth.*"
+- tapOn: ".*Start Pairing"
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- extendedWaitUntil: { visible: "Searching.*", timeout: 15000 }
+- assertVisible: "Keep the .* close while we search\\."
+- extendedWaitUntil: { visible: "Devices found:", timeout: 30000 }
+- assertVisible: "${MOCK_DEVICE}"
+- assertVisible: "ID: .*"
+- takeScreenshot: PAIR-07_found
+# закриваємо пошук хрестиком (праворуч від "Searching....")
+- tapOn: { rightOf: "Searching.*" }
+- waitForAnimationToEnd
+- runFlow: ../../subflows/common/to_main.yaml

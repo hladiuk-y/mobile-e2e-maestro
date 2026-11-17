@@ -1,0 +1,38 @@
+# Чекліст (з браслетом, мок): Device Settings — Movement, Inactivity, Keyword detection,
+#   Cyclic recording, SOS Button Action, Lost Mode; зміни зберігаються після перевідкриття
+# ПЕРЕВІРИТИ: назви вкладок і кнопки "Save changes" на Android
+appId: ${APP_ID}
+name: Device settings are saved
+tags: [devices, mock, checklist, DEV-02, DEV-03, DEV-04]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- tapOn: "Settings"
+- assertVisible: "Movement Monitoring"
+- tapOn: "30 min"
+- scrollUntilVisible:
+    element: "SOS Button Action"
+    direction: DOWN
+- tapOn: "Start Recording"
+- scrollUntilVisible:
+    element: "Save changes"
+    direction: DOWN
+- tapOn: "Save changes"
+- takeScreenshot: device_settings_saved
+# Перевідкриваємо і перевіряємо, що вибір зберігся
+- back
+- tapOn: ${CHILD_NAME}
+- tapOn: "Settings"
+- takeScreenshot: device_settings_reopened
+- scrollUntilVisible:
+    element: "Start Recording"
+    direction: DOWN
+- assertVisible:
+    text: "Start Recording"
+    selected: true

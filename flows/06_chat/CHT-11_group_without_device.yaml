@@ -1,0 +1,17 @@
+# CHT-11: чи блокується груповий чат без браслета — фіксує фактичну поведінку
+# CGT-01 (з мок-пристроєм) — той самий сценарій у CGT-01_group_with_device.yaml
+appId: ${APP_ID}
+name: CHT-11 Group chat without paired device
+tags: [checklist, CHT-11, chat]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: "Chat"
+- tapOn: "Groups"
+- tapOn: ".*Create a group"
+- waitForAnimationToEnd
+- takeScreenshot: CHT-11_create_group
+# Якщо створення заблоковане, має бути зрозуміле пояснення, а не порожній екран
+- runFlow:
+    when: { notVisible: ".*(Choose who this group is based on|Add group.s members).*" }
+    commands:
+      - assertVisible: ".*(band|device|pair).*"

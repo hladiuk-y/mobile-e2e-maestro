@@ -1,0 +1,17 @@
+# CON-02: Decline згоди -> child-data функції заблоковані з поясненням
+# Тест фіксує поведінку і перевіряє, що є пояснення
+appId: ${APP_ID}
+name: CON-02 Decline consent during sign up
+tags: [checklist, CON-02, signup-partial]
+env:
+  PASSWORD: ${NEW_ACCOUNT_PASSWORD}
+---
+- runScript: ../../scripts/mail_create.js
+- runFlow: ../../subflows/signup/create_account.yaml
+- runFlow: ../../subflows/signup/verify_email_code.yaml
+- extendedWaitUntil: { visible: "Kids Safety & Privacy Policy", timeout: 20000 }
+- scrollUntilVisible: { element: "Decline", direction: DOWN }
+- tapOn: "Decline"
+- waitForAnimationToEnd
+- takeScreenshot: CON-02_after_decline
+- assertVisible: ".*(consent|required|cannot|without).*"

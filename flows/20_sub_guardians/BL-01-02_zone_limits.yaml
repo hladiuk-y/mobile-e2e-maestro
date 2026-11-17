@@ -1,0 +1,35 @@
+# BL-01, BL-02: на Basic ВСЬОГО 3 зони (Safe і Panic разом).
+# Створюємо 2 Safe + 1 Panic, 4-та зона будь-якого типу блокується шторкою "Zone limit reached".
+# Передумова: акаунт на Basic. Тестові зони від попередніх прогонів прибираються на старті.
+appId: ${APP_ID}
+name: BL-01/02 Basic zone limit 3 zones in total
+tags: [zones, limits, BL-01, BL-02, SUB-07]
+onFlowComplete:
+  - runFlow: ../../subflows/zones/close_limit_sheet.yaml
+  - runFlow: ../../subflows/zones/delete_all_test_zones.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/zones/delete_all_test_zones.yaml
+- runFlow: ../../subflows/common/open_zones.yaml
+- runFlow: { file: ../../subflows/zones/create_zone.yaml, env: { ZONE_NAME: AutoSafe1, ZONE_TYPE: Safe, ZONE_RADIUS: "50" } }
+- extendedWaitUntil: { visible: AutoSafe1, timeout: 20000 }
+- runFlow: { file: ../../subflows/zones/create_zone.yaml, env: { ZONE_NAME: AutoSafe2, ZONE_TYPE: Safe, ZONE_RADIUS: "50" } }
+- extendedWaitUntil: { visible: AutoSafe2, timeout: 20000 }
+# BL-02: Panic рахується в той самий ліміт
+- runFlow: { file: ../../subflows/zones/create_zone.yaml, env: { ZONE_NAME: AutoPanic1, ZONE_TYPE: Panic, ZONE_RADIUS: "50" } }
+- extendedWaitUntil: { visible: AutoPanic1, timeout: 20000 }
+# BL-01: 4-та зона блокується одразу на Create new zone (до вибору типу)
+- tapOn: "Create new zone"
+- waitForAnimationToEnd
+- runFlow:
+    when: { notVisible: ".*(limit|Limit).*" }
+    commands:
+      - runFlow: { file: ../../subflows/zones/create_zone_form_only.yaml, env: { ZONE_NAME: AutoSafe4, ZONE_TYPE: Safe, ZONE_RADIUS: "50" } }
+- extendedWaitUntil: { visible: "Zone limit reached|.*(limit|Limit).*", timeout: 20000 }
+- takeScreenshot: BL-01_fourth_zone
+- assertNotVisible: { text: "Choose a plan to continue", label: "BL-01: замість повідомлення про ліміт відкрився онбординговий вибір плану" }
+# У повідомленні про ліміт план має називатися Premium (м'яка перевірка, не зупиняє тест)
+- assertVisible: { text: ".*Premium.*", optional: true, label: "У повідомленні про ліміт план названо Premium" }
+- runFlow: ../../subflows/zones/close_limit_sheet.yaml
+- runFlow: ../../subflows/common/open_zones.yaml
+- assertNotVisible: "AutoSafe4"

@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+name: AUD-04 Lost Mode confirmation sheet (no activation)
+tags: [devices, mock, checklist, AUD-03]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- tapOn: { text: ".*Settings", below: "Device settings" }   # вкладка Settings, не заголовок "Device settings"
+- scrollUntilVisible: { element: "Lost Mode", direction: DOWN }
+# перемикач стоїть навпроти опису, а не заголовка — rightOf "Lost Mode" не влучав у нього
+- tapOn: { rightOf: "Turn on Lost Mode.*" }
+- extendedWaitUntil: { visible: "Activate Lost Mode\\?", timeout: 10000 }
+- assertVisible: "This will lock the device.*"
+- assertVisible: "Activate Lost Mode"
+- takeScreenshot: AUD-04_sheet
+# закриваємо без активації (X праворуч від заголовка шторки)
+- tapOn: { rightOf: "Activate Lost Mode\\?" }
+- assertNotVisible: "Activate Lost Mode\\?"
+- assertVisible: { text: "Lost Mode" }

@@ -1,0 +1,32 @@
+# Чекліст: Help Center — у кожного пункту свій контент, Contact Us, пошук
+appId: ${APP_ID}
+name: Help Center content and search
+tags: [help, checklist, SET-01, SET-02]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Help Center"
+- assertVisible: "FAQ"
+# Пункт не про пейрінг не має показувати інструкцію з пейрінгу
+- scrollUntilVisible: { element: "Location not updating\\?", direction: DOWN, timeout: 40000, speed: 70, visibilityPercentage: 50 }
+- tapOn: { text: "Location not updating\\?", index: 0 }
+- takeScreenshot: help_location_item
+- assertNotVisible: "Use Bluetooth to pair"
+- runFlow: ../../subflows/common/help_back.yaml
+- runFlow:
+    when: { notVisible: "FAQ" }
+    commands:
+      - tapOn: "Help Center"
+# Email Support не має відкривати інструкцію
+- scrollUntilVisible: { element: "Email Support", direction: DOWN, timeout: 40000, speed: 70, visibilityPercentage: 50 }
+- tapOn: "Email Support"
+- takeScreenshot: help_email_support
+- assertNotVisible: "Check that the .* is powered"
+- runFlow: ../../subflows/common/help_back.yaml
+# Пошук фільтрує список
+- scrollUntilVisible: { element: "Search here", direction: UP }
+- tapOn: "Search here"
+- inputText: "subscription"
+- hideKeyboard
+- assertVisible: ".*[Ss]ubscription.*"
+- assertNotVisible: "Device no pairing"

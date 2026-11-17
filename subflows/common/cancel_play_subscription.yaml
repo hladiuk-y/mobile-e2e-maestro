@@ -1,0 +1,48 @@
+# Скасування тестової підписки Cirqle в Google Play
+# Тестова "місячна" підписка спливає через ~5 хв після скасування,
+# тому цей блок стоїть у кінці тесту, щоб до наступного прогону вона встигла спливти.
+# Тексти кнопок — англійський інтерфейс Play Store; якщо щось не знайдено, див. maestro studio.
+appId: com.android.vending
+---
+- openLink: "https://play.google.com/store/account/subscriptions"
+- extendedWaitUntil:
+    visible: ".*Subscriptions.*"
+    timeout: 20000
+
+# Немає активної підписки Cirqle — нічого не робимо
+- runFlow:
+    when:
+      visible: ".*Cirqle.*"
+    commands:
+      - tapOn: ".*Cirqle.*"
+      # Якщо вже скасована (є лише "Resubscribe"), пропускаємо
+      - runFlow:
+          when:
+            visible: "Cancel subscription"
+          commands:
+            - tapOn: "Cancel subscription"
+            # Опитування про причину (може не з'явитися)
+            - runFlow:
+                when:
+                  visible: ".*don.t use this enough.*"
+                commands:
+                  - tapOn: ".*don.t use this enough.*"
+            - runFlow:
+                when:
+                  visible: "Continue"
+                commands:
+                  - tapOn: "Continue"
+            # Фінальне підтвердження
+            - extendedWaitUntil:
+                visible: "Cancel subscription"
+                timeout: 10000
+            - tapOn: "Cancel subscription"
+            - runFlow:
+                when:
+                  visible: "No thanks"
+                commands:
+                  - tapOn: "No thanks"
+            - extendedWaitUntil:
+                visible: ".*(Resubscribe|Cancelled|Canceled|expire).*"
+                timeout: 20000
+            - takeScreenshot: play_subscription_cancelled

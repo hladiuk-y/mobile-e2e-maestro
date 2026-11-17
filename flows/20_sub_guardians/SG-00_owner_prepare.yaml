@@ -1,0 +1,13 @@
+# ВЛАСНИК (телефон). Підготовка: логін, свіжий мок-браслет AutoKid (перепейринг прибирає старих гардіанів/інвайти).
+# Передумова: акаунт на Basic (QA_EMAIL), Bluetooth увімкнений.
+appId: ${APP_ID}
+name: SG-00 Owner prepare (login + bracelet)
+tags: [sub-guardian, owner]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- takeScreenshot: SG-00_owner_ready

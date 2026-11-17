@@ -1,0 +1,35 @@
+appId: ${APP_ID}
+name: PRV-11 Requested data report arrives in Notification list
+tags: [privacy, reports, checklist, SET-04]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/open_privacy.yaml
+- tapOn: "Data Access Reports"
+- tapOn: "Pick date"
+- tapOn: "This month"
+- waitForAnimationToEnd
+- scrollUntilVisible: { element: "PDF", direction: DOWN, timeout: 20000 }
+- tapOn: "PDF"
+- tapOn: "Download Data Access Reports"
+- extendedWaitUntil: { visible: "We're preparing your data", timeout: 20000 }
+- tapOn: "Got it"
+- runFlow: ../../subflows/common/to_main.yaml
+- tapOn: { text: "Home", leftOf: "Chat" }
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+# звіт готується до кількох хвилин
+# Кнопку "Back" за текстом не шукаємо: так зветься й системна кнопка Android, яка закриває застосунок
+- repeat:
+    while:
+      notVisible: "Your data access report is ready to download"
+    times: 6
+    commands:
+      - runFlow:
+          when: { visible: "Notification.*", notVisible: "Devices" }
+          commands:
+            - tapOn: { text: "Back", leftOf: "Notification.*" }
+            - waitForAnimationToEnd
+      - extendedWaitUntil: { visible: "Your data access report is ready.*", timeout: 30000, optional: true }
+      - tapOn: { point: "73%,6%" }
+      - extendedWaitUntil: { visible: "Notification.*", timeout: 15000 }
+- assertVisible: "Your data access report is ready to download"
+- takeScreenshot: PRV-11_notification

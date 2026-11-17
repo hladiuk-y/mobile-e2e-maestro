@@ -1,0 +1,29 @@
+# Чекліст: CON-04, SET-03 — вимкнення згоди Audio Recording
+appId: ${APP_ID}
+name: PRV-02 Disable Audio Recording consent
+tags: [checklist, consent, privacy, mailbox, CON-04, SET-03]
+onFlowComplete:
+  - runFlow: ../../subflows/privacy/restore_consents.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/restore_consents.yaml
+- runFlow: ../../subflows/privacy/open_data_sharing.yaml
+- runFlow:
+    file: ../../subflows/privacy/tap_consent_toggle.yaml
+    env:
+      CONSENT_DESC: "Consent to audio recording.*"
+- extendedWaitUntil: { visible: "Disable Audio Processing\\?", timeout: 10000 }
+- assertVisible: "Audio-based safety detection will be unavailable."
+- assertVisible: "Voice recognition features will not work."
+- assertVisible: "Some safety alerts may not be triggered."
+- takeScreenshot: PRV-02_sheet
+- tapOn: { text: "Disable", below: "If you disable this permission:" }
+- waitForAnimationToEnd
+- runFlow: ../../subflows/privacy/open_data_sharing.yaml
+- runFlow:
+    file: ../../subflows/privacy/tap_consent_toggle.yaml
+    env:
+      CONSENT_DESC: "Consent to audio recording.*"
+- extendedWaitUntil: { visible: "Kids Safety & Privacy Policy", timeout: 15000 }
+- takeScreenshot: PRV-02_after_reopen
+- runFlow: ../../subflows/common/dismiss_policy.yaml

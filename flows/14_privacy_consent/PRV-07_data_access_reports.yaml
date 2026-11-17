@@ -1,0 +1,22 @@
+# Чекліст: SET-03, SET-04 — Data Access Reports: дата -> формат -> завантаження (PDF і Excel)
+appId: ${APP_ID}
+name: PRV-07 Data access reports
+tags: [checklist, privacy, reports, SET-03, SET-04]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/open_privacy.yaml
+- tapOn: "Data Access Reports"
+- extendedWaitUntil: { visible: "Choose date", timeout: 10000 }
+- tapOn: "(This month|Pick date)"
+- runFlow:
+    when: { visible: "This month" }
+    commands:
+      - tapOn: "This month"
+# формат — під календарем, треба прокрутити
+- scrollUntilVisible: { element: "Excel", direction: DOWN, timeout: 20000 }
+- tapOn: "Excel"
+- tapOn: "Download Data Access Reports"
+- waitForAnimationToEnd
+- takeScreenshot: PRV-07_excel
+- assertNotVisible: ".*(consent_required|Error|Failed).*"
+- assertVisible: "(We're preparing your data|Your data report is being prepared|Your data access report is ready to download|Data Access Report Ready)"

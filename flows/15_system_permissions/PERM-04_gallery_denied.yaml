@@ -1,0 +1,31 @@
+# Чекліст: PRF-01 — фото профілю з галереї при забороненому доступі до медіа
+# На Android 13+ системний Photo Picker працює без дозволу — тоді достатньо, що він відкрився
+appId: ${APP_ID}
+name: PERM-04 Gallery permission denied for avatar
+tags: [checklist, permissions, PRF-01]
+---
+- runFlow: ../../subflows/common/login.yaml
+- stopApp
+- launchApp:
+    stopApp: true
+    permissions:
+      medialibrary: deny
+- extendedWaitUntil: { visible: "Activity", timeout: 30000 }
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Profile & Account"
+- extendedWaitUntil: { visible: "Profile Information", timeout: 10000 }
+# аватар між заголовком екрана і "Profile Information" (без below тапало статус-бар)
+# селектор потрапляв на «Log out» у хедері — тапаємо центр аватара
+- tapOn: { point: "50%,15%" }
+# шторки Camera/Gallery більше немає — тап по аватару одразу відкриває системний запит доступу до фото або picker
+- extendedWaitUntil: { visible: "(Gallery|Allow .* to access photos.*|Photos)", timeout: 10000 }
+- runFlow:
+    when: { visible: "Gallery" }
+    commands:
+      - tapOn: "Gallery"
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- waitForAnimationToEnd
+- takeScreenshot: PERM-04_gallery
+# після відмови додаток має лишитись на екрані профілю (без крашу) або показати пояснення / picker
+- assertVisible: "(To choose a photo, gallery access is required.*|Profile Information|(?i).*(photos|recent|albums|images|фото).*)"
+- back

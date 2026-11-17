@@ -1,0 +1,15 @@
+# SET-05: Feedback — надсилання (з можливим скріншотом)
+appId: ${APP_ID}
+name: SET-05 Feedback is available
+tags: [checklist, SET-05]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- scrollUntilVisible:
+    element: ".*[Ff]eedback.*"
+    direction: DOWN
+    timeout: 15000
+- tapOn: ".*[Ff]eedback.*"
+- waitForAnimationToEnd
+- takeScreenshot: SET-05_feedback
+- assertVisible: ".*(Send|Submit).*"

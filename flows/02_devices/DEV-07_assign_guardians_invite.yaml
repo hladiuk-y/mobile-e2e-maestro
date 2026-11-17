@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+name: DEV-07 Assign guardians and Invite new from device
+tags: [devices, guardians, mock, checklist, GRD-01]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- tapOn: ".*General Info"
+- scrollUntilVisible: { element: "Assigned guardians", direction: DOWN }
+- tapOn: { text: "Edit.*", below: "Used \\d+%" }   # Edit блоку Assigned guardians: нижче рядка "Used 0%" від Total Storage
+- extendedWaitUntil: { visible: "Assign guardians", timeout: 10000 }
+- assertVisible: "Assigned guardians"
+- tapOn: ".*Invite new"
+- extendedWaitUntil: { visible: "Invite Guardians", timeout: 10000 }
+- assertVisible: "Email or phone"
+- assertVisible: { text: "Send invite", enabled: false }
+- takeScreenshot: DEV-07_invite_wizard
+- tapOn: "Back"
+- assertVisible: "Assign guardians"

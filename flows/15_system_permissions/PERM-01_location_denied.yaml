@@ -1,0 +1,33 @@
+# Чекліст: NOT-06, XFN-05 — дозвіл Location вимкнено в налаштуваннях телефону після входу
+# Очікування: застосунок не падає, карта працює, при потребі показує
+# "Location permission is required to use this feature. Please grant access in app settings." + Open settings
+appId: ${APP_ID}
+name: PERM-01 Phone location permission revoked
+tags: [checklist, permissions, NOT-06, XFN-05]
+---
+- runFlow: ../../subflows/common/login.yaml
+# Імітуємо вимкнення дозволу в Settings: Android перезапускає застосунок
+- stopApp
+- launchApp:
+    stopApp: true
+    permissions:
+      location: deny
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- extendedWaitUntil: { visible: "Activity", timeout: 30000 }
+- assertNotVisible: "Create account"
+- runFlow: ../../subflows/common/open_zones.yaml
+- tapOn: "Create new zone"
+- runFlow:
+    when: { visible: "Start by searching.*" }
+    commands:
+      - tapOn: { text: ".*Add Zone", below: "Start by searching.*" }
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- waitForAnimationToEnd
+- takeScreenshot: PERM-01_add_zone
+# Карта і пошук адреси працюють без локації телефону
+- assertVisible: "Search here"
+- runFlow:
+    when: { visible: "Permission required|Location permission is required.*" }
+    commands:
+      - assertVisible: "Open settings"
+- back

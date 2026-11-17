@@ -1,0 +1,50 @@
+# E2E: реєстрація email -> онбординг з мок-пристроєм -> видалення акаунта
+# Чекліст: AUTH (реєстрація), ONB (consent, Initial Setup Wizard), PRF (видалення акаунта)
+appId: ${APP_ID}
+name: Sign up with email -> onboarding -> delete account
+tags:
+  - auth
+  - signup
+  - e2e
+  - checklist
+  - AUTH-01
+  - ONB-03
+  - ONB-04
+  - ONB-05
+  - CON-03
+  - SUB-02
+  - SUB-03
+  - SUB-05
+  - PRF-06
+env:
+  PASSWORD: ${NEW_ACCOUNT_PASSWORD}
+  FULL_NAME: Autotest
+  AVATAR: AU
+  CHILD_NAME: Kid
+  CHILD_AGE: "5"
+---
+- runScript: ../../scripts/mail_create.js
+
+# Реєстрація
+- runFlow: ../../subflows/signup/create_account.yaml
+- runFlow: ../../subflows/signup/verify_email_code.yaml
+- runFlow: ../../subflows/signup/consent_in_app.yaml
+- runFlow: ../../subflows/signup/consent_via_email_link.yaml
+
+# Initial Setup Wizard
+- runFlow: ../../subflows/onboarding/complete_profile.yaml
+- runFlow: ../../subflows/onboarding/choose_plan.yaml
+- extendedWaitUntil:
+    visible: "Let's connect your device"
+    timeout: 15000
+- assertVisible:
+    text: "Skip for now"
+    optional: true
+    label: "ONB-05: Pair Device step can be skipped"
+- runFlow: ../../subflows/onboarding/pair_mock_device.yaml
+- runFlow: ../../subflows/onboarding/skip_zone_and_guardian.yaml
+- takeScreenshot: e2e_home_after_onboarding
+
+# Прибирання: видалення акаунта і скасування тестової підписки в Google Play
+- runFlow: ../../subflows/common/delete_account.yaml
+- runFlow: ../../subflows/common/cancel_play_subscription.yaml

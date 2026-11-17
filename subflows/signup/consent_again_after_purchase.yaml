@@ -1,0 +1,57 @@
+# після оплати плану застосунок знову показує "Check your inbox or SMS",
+# хоча згоду за лінком уже підтвердили до вибору плану.
+# 1) пробуємо чекбокс + Accept; 2) якщо не пускає — Resend, НОВИЙ лінк з пошти, підтвердження в Chrome, знову Accept.
+# Потрібно: output.mailToken (mail_create.js або mailbox_login.yaml)
+appId: ${APP_ID}
+---
+- runFlow:
+    when: { visible: "Check your inbox or SMS" }
+    commands:
+      - takeScreenshot: SETUP_consent_screen_again_after_purchase
+      - tapOn: "I have confirmed via email/SMS"
+      - tapOn: "Accept"
+      - waitForAnimationToEnd
+      - extendedWaitUntil:
+          visible: "Account Created!|Complete your profile|Let's connect your device"
+          timeout: 15000
+          optional: true
+- runFlow:
+    when: { visible: "Check your inbox or SMS" }
+    commands:
+      - takeScreenshot: SETUP_consent_accept_rejected
+      - evalScript: ${output.lastMsgCreatedAt = new Date(Date.now() - 5000).toISOString()}
+      - tapOn: "Resend"
+      - runScript:
+          file: ../../scripts/mail_wait.js
+          env: { SUBJECT: "Parental Consent", MODE: link, NEW_ONLY: "true" }
+      - openLink: ${output.link}
+      - runFlow:
+          when: { visible: "Accept & continue" }
+          commands:
+            - tapOn: "Accept & continue"
+      - runFlow:
+          when: { visible: "No thanks" }
+          commands:
+            - tapOn: "No thanks"
+      - extendedWaitUntil: { visible: ".*Privacy Policy.*|Consent confirmed", timeout: 30000 }
+      - runFlow:
+          when: { notVisible: "Consent confirmed" }
+          commands:
+            - scrollUntilVisible: { element: ".*read and agree.*", direction: DOWN, timeout: 30000, centerElement: true }
+            - tapOn: ".*read and agree.*"
+            - tapOn: "Accept"
+            - extendedWaitUntil: { visible: "Consent confirmed", timeout: 20000 }
+      - launchApp:
+          stopApp: false
+      - extendedWaitUntil: { visible: "Check your inbox or SMS|Account Created!|Complete your profile|Let's connect your device", timeout: 15000 }
+      - runFlow:
+          when: { visible: "Check your inbox or SMS" }
+          commands:
+            - tapOn: "I have confirmed via email/SMS"
+            - tapOn: "Accept"
+      - extendedWaitUntil: { visible: "Account Created!|Complete your profile|Let's connect your device", timeout: 20000 }
+- runFlow:
+    when: { visible: "Account Created!" }
+    commands:
+      - scrollUntilVisible: { element: "Continue", direction: DOWN, timeout: 20000, visibilityPercentage: 60 }
+      - tapOn: "Continue"

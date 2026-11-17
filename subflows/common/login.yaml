@@ -1,0 +1,40 @@
+# Вхід існуючим акаунтом (без 2FA, онбординг уже пройдено)
+# Потрібно: EMAIL, PASSWORD
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: "Allow .* to send you notifications\\?"
+    commands:
+      - tapOn: "Allow"
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+- tapOn: "Sign In"
+- extendedWaitUntil:
+    visible: "Forgot password\\?"
+    timeout: 10000
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: ${EMAIL}
+- tapOn: "Enter your password"
+- eraseText: 80
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Sign In"
+    below: "Forgot password\\?"
+# Чекаємо нижню панель застосунку. "Home" не використовуємо: так підписана й системна кнопка Home Android
+- extendedWaitUntil:
+    visible: "Devices"
+    timeout: 30000
+- assertVisible: "Chat"
+- assertVisible: "Activity"
+# Після логіну може вискочити Kids Safety & Privacy Policy (див. NEW_consent_not_repeated_after_login)
+- runFlow: dismiss_policy.yaml

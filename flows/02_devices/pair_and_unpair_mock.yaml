@@ -1,0 +1,25 @@
+# Чекліст (з браслетом, мок): пейрінг з застосунку, пристрій у списку, Disconnect device
+appId: ${APP_ID}
+name: Pair mock device from Devices tab and unpair
+tags: [devices, mock, smoke, checklist, PAIR-01, PAIR-06]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+# прибираємо тестові пристрої, що лишились від попередніх тестів (інакше порожнього стану немає)
+- runFlow: ../../subflows/devices/unpair_device.yaml
+- runFlow: ../../subflows/common/to_main.yaml
+# До пейрінгу: порожній стан
+- tapOn: "Devices"
+- tapOn: "All"
+- assertVisible: "No devices connected"
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+# Пристрій у вкладках All / My devices, але не в Shared
+- tapOn: "My devices"
+- assertVisible: ${CHILD_NAME}
+- tapOn: "Shared"
+- assertNotVisible: ${CHILD_NAME}
+- takeScreenshot: devices_after_pairing

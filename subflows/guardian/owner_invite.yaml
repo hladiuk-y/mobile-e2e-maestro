@@ -1,0 +1,24 @@
+# ВЛАСНИК (телефон): More -> Guardians -> Invite guardian -> G_EMAIL на пристрій CHILD_NAME -> Pending
+# Потрібно: G_EMAIL, CHILD_NAME
+appId: ${APP_ID}
+---
+- runFlow: ../common/to_main.yaml
+- tapOn: "More"
+- runFlow: ../common/dismiss_policy.yaml
+- tapOn: "Guardians"
+- tapOn: ".*Invite guardian"
+- tapOn: { below: "Email or phone", index: 0 }
+- inputText: ${G_EMAIL}
+# hideKeyboard на Android тисне Back і закриває всю шторку — ховаємо клавіатуру тапом по підпису
+- tapOn: "Choose the device"
+- runFlow:
+    when: { notVisible: "${G_EMAIL}" }
+    commands:
+      - tapOn: { below: "Email or phone", index: 0 }
+      - inputText: ${G_EMAIL}
+      - tapOn: "Choose the device"
+- assertVisible: "${G_EMAIL}"
+- tapOn: { text: "All|${CHILD_NAME}.*", below: "Choose the device", index: 0 }
+- tapOn: "Send invite"
+- extendedWaitUntil: { visible: "Pending", timeout: 20000 }
+- takeScreenshot: owner_invite_pending

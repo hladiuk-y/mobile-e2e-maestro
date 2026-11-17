@@ -1,0 +1,22 @@
+# Чекліст: PAIR-04 — дозвіл Nearby devices (Bluetooth) вимкнено
+# Очікування: пейрінг не висить на "Searching…", застосунок пояснює і веде в налаштування
+appId: ${APP_ID}
+name: PERM-02 Nearby devices permission denied
+tags: [checklist, permissions, PAIR-04]
+---
+- runFlow: ../../subflows/common/login.yaml
+- stopApp
+- launchApp:
+    stopApp: true
+    permissions:
+      bluetooth: deny
+- extendedWaitUntil: { visible: "Activity", timeout: 30000 }
+- tapOn: "Devices"
+- tapOn: "All"
+- tapOn: "Add new device"
+- tapOn: "Start Pairing"
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- extendedWaitUntil:
+    visible: "(Permission required|Open settings|Turn On Bluetooth|Bluetooth is turned off|${MOCK_DEVICE})"
+    timeout: 30000
+- takeScreenshot: PERM-02_pairing

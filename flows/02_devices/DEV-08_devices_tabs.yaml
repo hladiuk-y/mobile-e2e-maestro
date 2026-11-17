@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+name: DEV-08 Devices tabs All / My devices / Shared
+tags: [devices, mock, checklist, PAIR-06, MUL-01]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: "All"
+- assertVisible: ${CHILD_NAME}
+- assertVisible: ".*\\d+ Safe zones?"
+- assertVisible: ".*\\d+ Panic zones?"
+- assertVisible: ".*\\d+ Guardians?"
+- tapOn: "My devices"
+- assertVisible: ${CHILD_NAME}
+- tapOn: "Shared"
+- assertNotVisible: ${CHILD_NAME}
+- takeScreenshot: DEV-08_shared

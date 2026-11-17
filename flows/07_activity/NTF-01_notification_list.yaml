@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+name: NTF-01 Notification list opens and marks items read
+tags: [notifications, alerts, checklist, ALR-01]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: { text: "Home", leftOf: "Chat" }
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: { point: "73%,6%" }
+- extendedWaitUntil: { visible: "Notification.*", timeout: 10000 }
+- assertVisible: "Back"
+- takeScreenshot: NTF-01_list
+- runFlow:
+    when: { visible: ".*ready to download" }
+    commands:
+      - assertVisible: ".*\\d+[mhd] ago"
+- tapOn: "Back"
+- assertVisible: "Activity"

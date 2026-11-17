@@ -1,0 +1,9 @@
+# Доступ до пошти постійного тестового акаунта (mail.tm)
+# Потрібно: EMAIL, MAIL_PASSWORD (пароль скриньки з виводу setup-тесту)
+appId: ${APP_ID}
+---
+- runScript:
+    file: ../../scripts/mail_login.js
+    env:
+      MAIL_ADDRESS: ${EMAIL}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}

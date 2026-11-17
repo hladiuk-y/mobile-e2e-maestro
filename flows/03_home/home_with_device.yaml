@@ -1,0 +1,21 @@
+# Чекліст: Home Dashboard — картка пристрою, статус, підказка "Complete tasks", Add Zone
+appId: ${APP_ID}
+name: Home dashboard with paired device
+tags: [home, mock, checklist, HLT-01, HLT-03]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn:
+    text: "Home"
+    leftOf: "Chat"
+- assertVisible: ${CHILD_NAME}
+- assertVisible: "Complete tasks to reach 100% protection"
+- assertVisible: ".*Add Zone"
+- assertVisible: "Satellite"
+- assertVisible: ".*\\d+%.*"   # HLT-01: заряд батареї
+- takeScreenshot: home_with_device

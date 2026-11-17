@@ -1,0 +1,57 @@
+appId: ${APP_ID}
+name: DEV-06 Device settings tabs content
+tags: [devices, mock, checklist, DEV-02, DEV-05]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- extendedWaitUntil: { visible: "Device settings", timeout: 15000 }
+# General Info
+- tapOn: ".*General Info"
+- assertVisible: "Device info"
+- assertVisible: "Device ID:"
+- assertVisible: "Firmware.*"
+- assertVisible: "Child's name"
+- assertVisible: "Age"
+- scrollUntilVisible: { element: "Total Storage", direction: DOWN }
+- assertVisible: ".*of 500.0 MB"
+- scrollUntilVisible: { element: "Assigned guardians", direction: DOWN }
+- scrollUntilVisible: { element: "Assigned zones", direction: DOWN }
+- assertVisible: ".*Add Zone"
+- scrollUntilVisible: { element: "Clear history", direction: DOWN }
+- assertVisible: ".*Delete Device.*"
+# Settings
+- tapOn: { text: ".*Settings", below: "Device settings" }   # вкладка Settings, не заголовок "Device settings"
+- assertVisible: "Movement Monitoring"
+- assertVisible: "Movement Alarm"
+- assertVisible: "Movement Sensitivity"
+- assertVisible: "10 min"
+- assertVisible: "30 min"
+- assertVisible: "1h"
+- assertVisible: "4h"
+- scrollUntilVisible: { element: "Audio & Safety", direction: DOWN }
+- assertVisible: "Keyword Detection"
+- assertVisible: "Cyclic Recording"
+- scrollUntilVisible: { element: "Positioning", direction: DOWN }
+- scrollUntilVisible: { element: "SOS Button Action", direction: DOWN }
+- assertVisible: "SOS Alert"
+- assertVisible: "Start Recording"
+- assertVisible: "Wake Device"
+- scrollUntilVisible: { element: "Lost Mode", direction: DOWN }
+# Reconnect / Save changes нижче за Lost Mode — докручуємо до них
+- scrollUntilVisible: { element: "Reconnect", direction: DOWN, timeout: 15000 }
+- scrollUntilVisible: { element: "Save changes", direction: DOWN, timeout: 15000 }
+# Advanced
+- tapOn: "Advanced"
+- assertVisible: "GPS \\(service\\):.*"
+- scrollUntilVisible: { element: "RSSI", direction: DOWN, timeout: 30000 }
+- scrollUntilVisible: { element: "Normal state data rate.*", direction: DOWN, timeout: 30000 }
+# нижче за Normal state data rate — докручуємо
+- scrollUntilVisible: { element: "Alarm state data rate.*", direction: DOWN, timeout: 15000 }
+- scrollUntilVisible: { element: "Refresh", direction: DOWN, timeout: 15000 }
+- takeScreenshot: DEV-06_advanced

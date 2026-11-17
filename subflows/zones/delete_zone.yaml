@@ -1,0 +1,19 @@
+# Видаляє зону ZONE_NAME, якщо вона є у списку
+appId: ${APP_ID}
+---
+- runFlow: ../common/open_zones.yaml
+- runFlow:
+    when:
+      visible: ${ZONE_NAME}
+    commands:
+      - tapOn: ${ZONE_NAME}
+      - tapOn: "Delete zone"
+      - extendedWaitUntil:
+          visible: "Remove this zone\\?"
+          timeout: 10000
+      - tapOn:
+          text: ".*Remove"
+          below: "Are you sure.*"
+      - extendedWaitUntil:
+          notVisible: "Remove this zone\\?"
+          timeout: 15000

@@ -1,0 +1,35 @@
+# Чекліст: INS-04, NOT-06 — усі системні дозволи відхилено з першого запуску:
+# вхід і основні вкладки працюють, застосунок не падає і не зациклюється на запитах
+appId: ${APP_ID}
+name: PERM-06 All permissions denied from first launch
+tags: [checklist, permissions, INS-04, NOT-06]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- runFlow:
+    when: { visible: "Skip" }
+    commands:
+      - tapOn: "Skip"
+- tapOn: "Sign In"
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: ${EMAIL}
+- tapOn: "Enter your password"
+- eraseText: 80
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: { text: "Sign In", below: "Forgot password\\?" }
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- extendedWaitUntil: { visible: "Activity", timeout: 30000 }
+- tapOn: "Devices"
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- tapOn: "Activity"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- tapOn: "Chat"
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- takeScreenshot: PERM-06_chat
+- assertVisible: "Activity"

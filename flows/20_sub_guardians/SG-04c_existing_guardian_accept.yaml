@@ -1,0 +1,25 @@
+# SG-04 (друга частина): ІСНУЮЧИЙ користувач без плану ПРИЙМАЄ нове запрошення -> працює на підписці власника
+appId: ${APP_ID}
+name: SG-04c Existing user without a plan accepts an invitation
+tags: [sub-guardian, guardian]
+env:
+  CHILD_NAME: AutoKid
+---
+- runFlow: ../../subflows/guardian/guardian_open_invitation.yaml
+- tapOn: { text: "(Accept|Accept invitation|Join).*", index: 0 }
+- runFlow:
+    when: { visible: ".*(Are you sure|Confirm).*" }
+    commands:
+      - tapOn: { text: "(Accept|Yes|Confirm).*", below: ".*(Are you sure|Confirm).*" }
+- extendedWaitUntil: { visible: "Invitation accepted|Devices|Choose a plan to continue", timeout: 30000 }
+- takeScreenshot: SG-04c_accepted
+- runFlow:
+    when: { visible: "Invitation accepted" }
+    commands:
+      - tapOn: "Go home"
+      - waitForAnimationToEnd
+- assertNotVisible: { text: "Choose a plan to continue", label: "SG-04: після Accept користувачу без плану показали пейвол" }
+- tapOn: "Devices"
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- extendedWaitUntil: { visible: "${CHILD_NAME}", timeout: 20000 }
+- takeScreenshot: SG-04c_devices

@@ -1,0 +1,31 @@
+# Чекліст: AUD-01 — Audio Storage: порожній стан або список; Clear All Audio з підтвердженням
+appId: ${APP_ID}
+name: RPT-05 Audio storage
+tags: [checklist, reports, devices, mock, AUD-01, AUD-02]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- extendedWaitUntil: { visible: "Device settings", timeout: 15000 }
+- tapOn: ".*General Info"
+- scrollUntilVisible: { element: "Total Storage", direction: DOWN, timeout: 20000 }
+- tapOn: { text: ".*Edit", rightOf: "Total Storage" }
+- extendedWaitUntil: { visible: "Audio Storage", timeout: 10000 }
+- assertNotVisible: "Failed to fetch audio recordings.*"
+- takeScreenshot: RPT-05_storage
+- runFlow:
+    when: { visible: "(Clear All Audio|Clear all)" }
+    commands:
+      - tapOn: "(Clear All Audio|Clear all)"
+      - waitForAnimationToEnd
+      - takeScreenshot: RPT-05_clear_all
+      - assertVisible: "(Are you sure you want to delete all audio recordings.*|Please select at least one audio recording to delete.|No audio recordings)"
+      - runFlow:
+          when: { visible: "Cancel" }
+          commands:
+            - tapOn: "Cancel"

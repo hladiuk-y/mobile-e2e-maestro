@@ -1,0 +1,37 @@
+# Чекліст: AUTH — Логін з вірними креденшалами; Logout завершує сесію
+appId: ${APP_ID}
+name: Login and logout
+tags: [auth, smoke, checklist, AUTH-06, AUTH-07, PRF-07]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Profile & Account"
+- tapOn: "Log out"
+- extendedWaitUntil:
+    visible: "Are you sure you want to log out\\?"
+    timeout: 10000
+- tapOn:
+    text: ".*Log out"
+    below: "Are you sure you want to log out\\?"
+# Після виходу: екран Welcome або Sign in (на Android може бути будь-який), без нижньої панелі застосунку
+- extendedWaitUntil:
+    visible: "Create account|Forgot password\\?|Sign In"
+    timeout: 20000
+- takeScreenshot: after_logout
+- assertNotVisible: "Activity"
+# Після перезапуску сесії немає
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "Create account|Forgot password\\?|Sign In"
+    timeout: 20000
+- takeScreenshot: after_logout_relaunch
+- assertNotVisible: "Activity"

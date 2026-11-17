@@ -1,0 +1,16 @@
+# XFN-03: background -> foreground, стан і екран відновлюються
+appId: ${APP_ID}
+name: XFN-03 Background and foreground
+tags: [checklist, XFN-03]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Help Center"
+- assertVisible: "FAQ"
+- pressKey: Home
+- waitForAnimationToEnd
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd
+- takeScreenshot: XFN-03_after_resume
+- assertVisible: "FAQ"

@@ -1,0 +1,4 @@
+# Синонім restore_consents.yaml (лишено для старих тестів)
+appId: ${APP_ID}
+---
+- runFlow: restore_consents.yaml

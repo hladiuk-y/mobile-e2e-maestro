@@ -1,0 +1,33 @@
+# Чекліст: ALR-04 — Activity -> Report: блоки звіту (Zones Details, Safe Zones breakdown, Daily Breakdown)
+# або порожній стан "No activity data" з Adjust filter
+appId: ${APP_ID}
+name: RPT-01 Activity report sections
+tags: [checklist, reports, mock, ALR-04]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- runFlow: ../../subflows/common/to_main.yaml
+- tapOn: "Activity"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Report"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- waitForAnimationToEnd
+- takeScreenshot: RPT-01_report
+- assertVisible: "(Zones Details|No activity data)"
+- runFlow:
+    when: { visible: "Zones Details" }
+    commands:
+      # блок називається "Zones Details" (Safe Zones / Panic Zone / Outside Safe Zone)
+      - assertVisible: "Safe Zones"
+      - scrollUntilVisible: { element: "Daily Breakdown", direction: DOWN, timeout: 20000 }
+      - takeScreenshot: RPT-01_daily
+- runFlow:
+    when: { visible: "No activity data" }
+    commands:
+      - tapOn: ".*Adjust filter"
+      - extendedWaitUntil: { visible: "Filters", timeout: 10000 }

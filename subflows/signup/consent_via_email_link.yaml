@@ -1,0 +1,62 @@
+# "Check your inbox or SMS" -> посилання з листа -> згода у Chrome -> назад у застосунок
+# Chrome має бути браузером за замовчуванням
+# файл відновлено з логу прогону (випадково обрізаний при правці) + новий кінець
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Check your inbox or SMS"
+    timeout: 20000
+- runScript:
+    file: ../../scripts/mail_wait.js
+    env:
+      SUBJECT: "Parental Consent"
+      MODE: link
+- openLink: ${output.link}
+- runFlow:
+    when:
+      visible: "Accept & continue"
+    commands:
+      - tapOn: "Accept & continue"
+- runFlow:
+    when:
+      visible: "No thanks"
+    commands:
+      - tapOn: "No thanks"
+- extendedWaitUntil:
+    visible: ".*Privacy Policy.*"
+    timeout: 30000
+- scrollUntilVisible:
+    element: ".*read and agree.*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn: ".*read and agree.*"
+- tapOn: "Accept"
+- extendedWaitUntil:
+    visible: "Consent confirmed"
+    timeout: 20000
+- launchApp:
+    stopApp: false
+# після підтвердження за лінком додаток може одразу перейти на "Complete your profile",
+# без екранів "Check your inbox or SMS" і "Account Created!" — тоді проміжні кроки пропускаємо
+# після згоди може одразу відкритися "Choose a plan to continue" (Complete profile — пізніше або немає)
+- extendedWaitUntil:
+    visible: "Check your inbox or SMS|Complete your profile|Account Created!|Choose a plan to continue|.*[Ii]nvit.*"
+    timeout: 15000
+- runFlow:
+    when: { visible: "Check your inbox or SMS" }
+    commands:
+      - tapOn: "I have confirmed via email/SMS"
+      - tapOn: "Accept"
+      - extendedWaitUntil:
+          visible: "Account Created!"
+          timeout: 20000
+- runFlow:
+    when: { visible: "Account Created!" }
+    commands:
+      - scrollUntilVisible:
+          element: "Continue"
+          direction: DOWN
+          timeout: 20000
+          visibilityPercentage: 60
+      - tapOn: "Continue"

@@ -1,0 +1,17 @@
+# Закриває шторку "Disable ...?" ("If you disable this permission:") БЕЗ вимкнення згоди.
+# Не через rightOf заголовка: Maestro брав праворуч кнопку Recents або Edge panels (Samsung), а не X.
+# 1) тап по затемненню над шторкою; 2) якщо шторка лишилась — системний Back.
+appId: ${APP_ID}
+---
+- tapOn:
+    point: "50%,15%"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "If you disable this permission:"
+    commands:
+      - back
+      - waitForAnimationToEnd
+- assertNotVisible:
+    text: "If you disable this permission:"
+    label: "Disable sheet did not close (close_disable_sheet.yaml)"

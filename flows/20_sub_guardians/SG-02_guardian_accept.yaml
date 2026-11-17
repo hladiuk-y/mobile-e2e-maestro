@@ -1,0 +1,53 @@
+# SG-02 (емулятор, продовження SG-01 — застосунок НЕ перезапускаємо): Accept -> гардіан працює на підписці власника
+appId: ${APP_ID}
+name: SG-02 Guardian accepts and uses the owner's subscription
+tags: [sub-guardian, guardian]
+env:
+  CHILD_NAME: AutoKid
+---
+- launchApp: { stopApp: false }
+# якщо запрошення ще не прийняте — Accept (повторний запуск після "Invitation accepted" цей крок пропускає)
+- runFlow:
+    when: { notVisible: "Invitation accepted" }
+    commands:
+      - tapOn: { text: "(Accept|Accept invitation|Accept & continue|Join).*", index: 0 }
+      - runFlow:
+          when: { visible: ".*(Are you sure|Confirm).*" }
+          commands:
+            - tapOn: { text: "(Accept|Yes|Confirm).*", below: ".*(Are you sure|Confirm).*" }
+# після Accept — екран "Invitation accepted — You have successfully joined the family…" з "View devices" / "Go home"
+- extendedWaitUntil: { visible: "Invitation accepted|Devices|Choose a plan to continue|Let's connect your device", timeout: 30000 }
+- takeScreenshot: SG-02_invitation_accepted
+- runFlow:
+    when: { visible: "Invitation accepted" }
+    commands:
+      - tapOn: "Go home"
+      - waitForAnimationToEnd
+- extendedWaitUntil: { visible: "Devices|Choose a plan to continue|Let's connect your device", timeout: 30000 }
+- takeScreenshot: SG-02_after_accept
+- assertNotVisible: { text: "Choose a plan to continue", label: "SG-02: після Accept відкрився вибір плану" }
+- assertNotVisible: { text: "Let's connect your device", label: "SG-02: після Accept гардіана ведуть на пейрінг" }
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+# Devices: браслет власника видно
+- tapOn: "Devices"
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- extendedWaitUntil: { visible: "${CHILD_NAME}", timeout: 20000 }
+- takeScreenshot: SG-02_devices
+# Home
+- tapOn: { text: "Home", leftOf: "Chat" }
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+# Zones (GET /zones)
+- tapOn: "More"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- runFlow:
+    when: { notVisible: "Create new zone|No zones added|All zones" }
+    commands:
+      - tapOn: "Zones"
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- takeScreenshot: SG-02_zones
+# Activity
+- tapOn: "Activity"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- takeScreenshot: SG-02_activity

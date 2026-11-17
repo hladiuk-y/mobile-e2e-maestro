@@ -1,0 +1,34 @@
+# ГАРДІАН (вже зареєстрований, без плану): логін і пошук запрошення.
+# Після логіну запрошення може бути одразу на екрані; якщо ні — шукаємо в нотифікаціях (дзвіночок).
+# ПЕРЕВІРИТИ: де існуючий користувач бачить нове запрошення
+# Потрібно: G_EMAIL, PASSWORD
+appId: ${APP_ID}
+---
+- runFlow: { file: login_any_state.yaml, env: { EMAIL: "${G_EMAIL}" } }
+- takeScreenshot: guardian_after_login
+- runFlow:
+    when: { notVisible: ".*[Ii]nvit.*" }
+    commands:
+      - runFlow:
+          when: { visible: "Devices" }
+          commands:
+            - tapOn: { point: "73%,6%" }
+            - waitForAnimationToEnd
+            - takeScreenshot: guardian_notifications
+            - tapOn: { text: ".*[Ii]nvit.*", index: 0 }
+            - waitForAnimationToEnd
+- extendedWaitUntil: { visible: ".*[Ii]nvit.*", timeout: 20000 }
+- assertNotVisible: { text: "Choose a plan to continue", label: "SG-04: користувачу без плану показали пейвол замість запрошення" }
+# деталі запрошення (якщо є окрема кнопка)
+- runFlow:
+    when: { visible: "(View details|Details|View invitation)" }
+    commands:
+      - tapOn: "(View details|Details|View invitation)"
+      - waitForAnimationToEnd
+      - assertNotVisible: { text: "Choose a plan to continue", label: "SG-04: деталі запрошення відкрили пейвол" }
+- takeScreenshot: guardian_invitation
+# існуючий користувач після логіну одразу потрапляє на "View Invitation"; кнопки внизу
+- assertVisible: ".*invited you.*"
+- scrollUntilVisible: { element: ".*(Decline|Reject).*", direction: DOWN, timeout: 15000, visibilityPercentage: 80 }
+- takeScreenshot: guardian_invitation_buttons
+- assertVisible: ".*(Accept|Join).*"

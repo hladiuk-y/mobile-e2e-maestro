@@ -1,0 +1,42 @@
+# Чекліст: CON-04, SET-03 — вимкнення згоди Location Tracking: шторка з наслідками, X не вимикає, Disable вимикає,
+# стан зберігається, згоду можна повернути через політику
+appId: ${APP_ID}
+name: PRV-01 Disable Location Tracking consent
+tags: [checklist, consent, privacy, mailbox, CON-04, SET-03]
+onFlowComplete:
+  - runFlow: ../../subflows/privacy/restore_consents.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/restore_consents.yaml
+- runFlow: ../../subflows/privacy/open_data_sharing.yaml
+# 1. Шторка з наслідками
+- runFlow:
+    file: ../../subflows/privacy/tap_consent_toggle.yaml
+    env:
+      CONSENT_DESC: "Consent to the collection.*"
+- extendedWaitUntil: { visible: "Disable Location Sharing\\?", timeout: 10000 }
+- assertVisible: "If you disable this permission:"
+- assertVisible: "Real-time location tracking will be unavailable."
+- assertVisible: "Location-based safety alerts may not work."
+- assertVisible: "Emergency response features may be limited."
+- takeScreenshot: PRV-01_sheet
+# 2. Закриття шторки (без Disable) не вимикає згоду: повторний тап знову відкриває шторку вимкнення
+- runFlow: ../../subflows/privacy/close_disable_sheet.yaml
+- waitForAnimationToEnd
+- runFlow:
+    file: ../../subflows/privacy/tap_consent_toggle.yaml
+    env:
+      CONSENT_DESC: "Consent to the collection.*"
+- extendedWaitUntil: { visible: "Disable Location Sharing\\?", timeout: 10000 }
+# 3. Disable
+- tapOn: { text: "Disable", below: "If you disable this permission:" }
+- waitForAnimationToEnd
+# 4. Після перевідкриття згода вимкнена: тап відкриває політику для ввімкнення
+- runFlow: ../../subflows/privacy/open_data_sharing.yaml
+- runFlow:
+    file: ../../subflows/privacy/tap_consent_toggle.yaml
+    env:
+      CONSENT_DESC: "Consent to the collection.*"
+- extendedWaitUntil: { visible: "Kids Safety & Privacy Policy", timeout: 15000 }
+- takeScreenshot: PRV-01_reenable_policy
+- runFlow: ../../subflows/common/dismiss_policy.yaml

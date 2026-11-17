@@ -1,0 +1,86 @@
+# Видаляє ВСІ пристрої з ім'ям CHILD_NAME: Devices -> картка -> General Info -> Delete Device
+appId: ${APP_ID}
+---
+- runFlow: ../common/to_main.yaml
+- tapOn: "Devices"
+- tapOn: "All"
+- repeat:
+    while:
+      visible: ${CHILD_NAME}
+    times: 15
+    commands:
+      - tapOn: ${CHILD_NAME}
+      - extendedWaitUntil:
+          visible: "Device settings"
+          timeout: 15000
+      - tapOn: ".*General Info"
+      - scrollUntilVisible:
+          element: ".*Delete Device.*"
+          direction: DOWN
+          timeout: 45000
+          speed: 80
+          visibilityPercentage: 30
+      - tapOn: ".*Delete Device.*"
+      # з'явився bottom sheet «Delete device?» з кнопкою «Delete Device»
+      # (раніше видалялось без підтвердження). Без цього кроку пристрій не видалявся,
+      # і цикл крутив усі 15 спроб (~13 хв на кожне прибирання).
+      - runFlow:
+          when:
+            visible: ".*(Delete device\\?|cannot be undone).*"
+          commands:
+            - tapOn:
+                text: ".*Delete Device"
+                below: ".*cannot be undone.*"
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: ".*(Are you sure|Delete this device|Remove this device).*"
+          commands:
+            - tapOn:
+                text: ".*(Delete|Remove)"
+                below: ".*(Are you sure|Delete this device|Remove this device).*"
+      - runFlow: ../common/to_main.yaml
+      - tapOn: "Devices"
+      - tapOn: "All"
+      - waitForAnimationToEnd
+# прибираємо й інші тестові пристрої (дубль «Unknown» з PAIR-03, KidOne/KidTwo з PAIR-05 після крашу),
+# інакше наступні тести бачать зайвий пристрій ("No devices connected" не з'являється).
+- repeat:
+    while:
+      visible: "(Unknown|KidOne|KidTwo|AutoKidit)"
+    times: 8
+    commands:
+      - tapOn: "(Unknown|KidOne|KidTwo|AutoKidit)"
+      - extendedWaitUntil:
+          visible: "Device settings"
+          timeout: 15000
+      - tapOn: ".*General Info"
+      - scrollUntilVisible:
+          element: ".*Delete Device.*"
+          direction: DOWN
+          timeout: 45000
+          speed: 80
+          visibilityPercentage: 30
+      - tapOn: ".*Delete Device.*"
+      # з'явився bottom sheet «Delete device?» з кнопкою «Delete Device»
+      # (раніше видалялось без підтвердження). Без цього кроку пристрій не видалявся,
+      # і цикл крутив усі 15 спроб (~13 хв на кожне прибирання).
+      - runFlow:
+          when:
+            visible: ".*(Delete device\\?|cannot be undone).*"
+          commands:
+            - tapOn:
+                text: ".*Delete Device"
+                below: ".*cannot be undone.*"
+            - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: ".*(Are you sure|Delete this device|Remove this device).*"
+          commands:
+            - tapOn:
+                text: ".*(Delete|Remove)"
+                below: ".*(Are you sure|Delete this device|Remove this device).*"
+      - runFlow: ../common/to_main.yaml
+      - tapOn: "Devices"
+      - tapOn: "All"
+      - waitForAnimationToEnd

@@ -1,0 +1,19 @@
+# DEV-05: firmware info (Device ID, версія прошивки) видно; update-флоу — вручну
+appId: ${APP_ID}
+name: DEV-05 Firmware info
+tags: [checklist, DEV-05, devices, mock]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- extendedWaitUntil: { visible: "Device settings", timeout: 15000 }
+- tapOn: ".*General Info"
+- assertVisible: "Device info"
+- assertVisible: "Device ID:"
+- assertVisible: ".*[Ff]irmware.*"
+- takeScreenshot: DEV-05_device_info

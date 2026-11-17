@@ -1,0 +1,19 @@
+# Devices -> Add new device -> мок-пристрій -> профіль дитини -> назад у Devices
+# Перед пейрінгом прибирає пристрої з тим самим ім'ям, що лишились після попередніх прогонів
+# Потрібно: MOCK_DEVICE, CHILD_NAME, CHILD_AGE
+appId: ${APP_ID}
+---
+- runFlow: unpair_device.yaml
+- runFlow: ../common/to_main.yaml
+- tapOn: "Devices"
+- tapOn: "All"
+- tapOn: "Add new device"
+- runFlow: ../onboarding/pair_mock_device.yaml
+- waitForAnimationToEnd
+# Після Save застосунок може відкрити кроки Add Zone / Invite Guardians
+- runFlow: ../common/to_main.yaml
+- tapOn: "Devices"
+- tapOn: "All"
+- extendedWaitUntil:
+    visible: ${CHILD_NAME}
+    timeout: 20000

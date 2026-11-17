@@ -1,0 +1,70 @@
+# AUTH-02: невалідний email, порожні поля, пароль <8 / >16, паролі не збігаються
+appId: ${APP_ID}
+name: AUTH-02 Create Account validation
+tags: [checklist, AUTH-02, validation]
+---
+- runFlow: ../../subflows/common/open_create_account.yaml
+# Порожні поля -> акаунт не створюється
+- tapOn: { text: "Create account", below: "Repeat password" }
+- waitForAnimationToEnd
+- assertVisible: "Create Account"
+- assertNotVisible: "Enter Code"
+# Невалідний email
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: "user.gmail.com"
+- tapOn: "Create a strong password"
+- inputText: "Valid#2026"
+- hideKeyboard
+- waitForAnimationToEnd
+- tapOn: { text: "Repeat a strong password", below: "Repeat password" }
+- inputText: "Valid#2026"
+- hideKeyboard
+- tapOn: { text: "Create account", below: "Repeat password" }
+- extendedWaitUntil: { visible: ".*(valid email|email is invalid|Invalid email).*", timeout: 10000 }
+- takeScreenshot: AUTH-02_invalid_email
+# Пароль 7 символів
+- runFlow: ../../subflows/common/open_create_account.yaml
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: "auth02@example.com"
+- tapOn: "Create a strong password"
+- inputText: "Sh#2026"
+- hideKeyboard
+- waitForAnimationToEnd
+- tapOn: { text: "Repeat a strong password", below: "Repeat password" }
+- inputText: "Sh#2026"
+- hideKeyboard
+- tapOn: { text: "Create account", below: "Repeat password" }
+- extendedWaitUntil: { visible: ".*(at least 8|8.*16|too short).*", timeout: 10000 }
+- takeScreenshot: AUTH-02_short_password
+# Пароль 17 символів
+- runFlow: ../../subflows/common/open_create_account.yaml
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: "auth02@example.com"
+- tapOn: "Create a strong password"
+- inputText: "Longpassword#2026"
+- hideKeyboard
+- waitForAnimationToEnd
+- tapOn: { text: "Repeat a strong password", below: "Repeat password" }
+- inputText: "Longpassword#2026"
+- hideKeyboard
+- tapOn: { text: "Create account", below: "Repeat password" }
+- extendedWaitUntil: { visible: ".*(16|too long|at most).*", timeout: 10000 }
+- takeScreenshot: AUTH-02_long_password
+# Паролі не збігаються
+- runFlow: ../../subflows/common/open_create_account.yaml
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: "auth02@example.com"
+- tapOn: "Create a strong password"
+- inputText: "Valid#2026"
+- hideKeyboard
+- waitForAnimationToEnd
+- tapOn: { text: "Repeat a strong password", below: "Repeat password" }
+- inputText: "Other#2026"
+- hideKeyboard
+- tapOn: { text: "Create account", below: "Repeat password" }
+- extendedWaitUntil: { visible: ".*(match|same).*", timeout: 10000 }
+- takeScreenshot: AUTH-02_mismatch

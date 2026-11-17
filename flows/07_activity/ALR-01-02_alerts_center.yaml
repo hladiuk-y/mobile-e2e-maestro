@@ -1,0 +1,16 @@
+# ALR-01: Alerts Center відкривається (дзвіночок), фільтри
+# ALR-02: empty state без крашу
+appId: ${APP_ID}
+name: ALR-01/02 Alerts Center
+tags: [checklist, ALR-01, ALR-02]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn:
+    text: "Home"
+    leftOf: "Chat"
+- tapOn: { point: "73%,6%" }    # дзвіночок у правому верхньому куті
+- waitForAnimationToEnd
+- takeScreenshot: ALR_alerts_center
+- assertNotVisible: ".*(Error|error|undefined|null).*"
+- back
+- assertVisible: "Activity"

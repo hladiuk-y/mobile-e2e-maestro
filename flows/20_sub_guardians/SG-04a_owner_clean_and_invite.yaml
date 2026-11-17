@@ -1,0 +1,10 @@
+# SG-04 крок власника (телефон): прибрати Pending-запрошення і запросити G_EMAIL на AutoKid
+appId: ${APP_ID}
+name: SG-04a Owner cancels pending invites and invites the guardian
+tags: [sub-guardian, owner]
+env:
+  CHILD_NAME: AutoKid
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/guardian/owner_cancel_pending.yaml
+- runFlow: ../../subflows/guardian/owner_invite.yaml

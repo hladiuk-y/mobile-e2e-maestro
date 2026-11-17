@@ -1,0 +1,70 @@
+# Choose a plan to continue -> Basic Monthly -> тестова покупка Google Play
+# Потрібно: акаунт Google на телефоні доданий як license tester у Play Console
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Choose a plan to continue"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Basic"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Basic"
+- scrollUntilVisible:
+    element: "Continue with selected plan"
+    direction: DOWN
+    timeout: 20000
+    visibilityPercentage: 60
+- tapOn: "Continue with selected plan"
+# Шторка Google Play. Якщо Google-акаунт телефона вже має тестову підписку (вона прив'язана до Google-акаунта,
+# а не до акаунта Cirqle), Play показує "You're already subscribed..." — закриваємо і пробуємо Restore.
+# Тестова місячна підписка license tester продовжується кожні 5 хв до 6 разів (~30 хв) і потім знімається.
+- extendedWaitUntil:
+    visible: "Subscribe|You're already subscribed.*"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "You're already subscribed.*"
+    commands:
+      - takeScreenshot: PLAN_already_subscribed
+      - tapOn: "Got it"
+      - waitForAnimationToEnd
+      - runFlow:
+          when:
+            visible: "(?i)restore.*"
+          commands:
+            - tapOn: "(?i)restore.*"
+            - waitForAnimationToEnd
+      - extendedWaitUntil:
+          visible: "Your Monthly Plan is Active|Let's connect your device"
+          timeout: 20000
+          optional: true
+      - takeScreenshot: PLAN_after_already_subscribed
+      - assertVisible:
+          text: "Your Monthly Plan is Active|Let's connect your device"
+          label: "Google Play test subscription is still active on this phone; the new account can't buy or restore it. Wait ~30 min and re-run (or cancel the test subscription in Play Store)"
+- runFlow:
+    when:
+      visible: "Subscribe"
+    commands:
+      - tapOn: "Subscribe"
+- extendedWaitUntil:
+    visible: "Your Monthly Plan is Active|Let's connect your device|Complete your profile"
+    timeout: 60000
+# Заголовок шторки успіху не має бути "Payments method" (м'яка перевірка, не зупиняє тест)
+- assertNotVisible:
+    text: "Payments method"
+    optional: true
+    label: "Success sheet title"
+# Кнопка Continue на шторці успіху може бути нижче екрана — прокручуємо до неї
+- runFlow:
+    when:
+      notVisible: "Let's connect your device|Complete your profile"
+    commands:
+      - scrollUntilVisible:
+          element: "Continue|Back to app"
+          direction: DOWN
+          timeout: 20000
+          visibilityPercentage: 60
+          centerElement: true
+      - tapOn: "Continue|Back to app"

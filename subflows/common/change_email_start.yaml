@@ -1,0 +1,19 @@
+# Profile & Account -> поле Email -> шторка "Enter new email" -> нова адреса -> Confirm -> екран коду
+# Потрібно: EMAIL (поточний), output.email (нова адреса з mail_create.js)
+appId: ${APP_ID}
+---
+- runFlow: open_settings.yaml
+- tapOn: "Profile & Account"
+- tapOn: ${EMAIL}
+- extendedWaitUntil:
+    visible: "Enter your new email"
+    timeout: 10000
+- tapOn: "Enter your new email"
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn:
+    text: "Confirm"
+    below: "Enter your new email"
+- extendedWaitUntil:
+    visible: "(?i).*(6-digit code|enter code|verification code).*"
+    timeout: 20000

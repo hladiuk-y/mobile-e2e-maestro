@@ -1,0 +1,18 @@
+# Чекліст: Chat — порожні стани, New chat без гардіанів, Groups
+appId: ${APP_ID}
+name: Chat empty states
+tags: [chat, checklist, CHT-01]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: "Chat"
+- tapOn: "Chats"
+- assertVisible: "No chats yet"
+- tapOn: ".*New chat"
+- extendedWaitUntil:
+    visible: "Send a message"
+    timeout: 10000
+- assertVisible: "Search guardian"
+- assertVisible: "No Guardians"
+- back
+- tapOn: "Groups"
+- assertVisible: ".*Create a group"

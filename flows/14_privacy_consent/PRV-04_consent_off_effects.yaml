@@ -1,0 +1,32 @@
+# Чекліст: CON-02, CON-04 — що бачить користувач, коли згоду Location Tracking вимкнено:
+#  - банер "Real-time location and some safety features are limited" на Home / картці пристрою
+#  - Data Access Reports не падає з сирою помилкою "consent_required"
+appId: ${APP_ID}
+name: PRV-04 Effects of disabled location consent
+tags: [checklist, consent, privacy, mock, mailbox, CON-02, CON-04, SET-04]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/privacy/enable_all_consents.yaml
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- runFlow: ../../subflows/privacy/enable_all_consents.yaml
+- runFlow: { file: ../../subflows/privacy/disable_consent.yaml, env: { CONSENT_DESC: "Consent to the collection.*" } }
+- waitForAnimationToEnd
+# Home: користувач бачить, що функції обмежені
+- runFlow: ../../subflows/common/to_main.yaml
+- tapOn: { text: "Home", leftOf: "Chat" }
+- waitForAnimationToEnd
+- takeScreenshot: PRV-04_home
+- assertVisible: ".*(limited|unavailable|consent).*"
+# Data Access Reports: зрозуміле повідомлення замість "consent_required"
+- runFlow: ../../subflows/privacy/open_privacy.yaml
+- tapOn: "Data Access Reports"
+- tapOn: "PDF"
+- tapOn: "Download Data Access Reports"
+- waitForAnimationToEnd
+- takeScreenshot: PRV-04_data_access_report
+- assertNotVisible: ".*consent_required.*"

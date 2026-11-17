@@ -1,0 +1,21 @@
+# Видаляє всі зони з тестовими назвами
+appId: ${APP_ID}
+---
+- runFlow: ../common/open_zones.yaml
+- repeat:
+    while:
+      visible: "(AutoZone|AutoSafe\\d|AutoPanic\\d|RegSafe\\d|RegPanic\\d|Reg419|OfflineZone|SearchZone|NoConsentZone)"
+    times: 20
+    commands:
+      - tapOn: "(AutoZone|AutoSafe\\d|AutoPanic\\d|RegSafe\\d|RegPanic\\d|Reg419|OfflineZone|SearchZone|NoConsentZone)"
+      - tapOn: "Delete zone"
+      - extendedWaitUntil:
+          visible: "Remove this zone\\?"
+          timeout: 10000
+      - tapOn:
+          text: ".*Remove"
+          below: "Are you sure.*"
+      - extendedWaitUntil:
+          notVisible: "Remove this zone\\?"
+          timeout: 15000
+      - runFlow: ../common/open_zones.yaml

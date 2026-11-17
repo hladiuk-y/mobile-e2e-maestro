@@ -1,0 +1,23 @@
+# Чекліст: CON-04 — Revoke my kids policy і повторне прийняття
+appId: ${APP_ID}
+name: PRV-05 Revoke and re-accept kids policy
+tags: [checklist, consent, privacy, destructive, CON-04]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/open_privacy.yaml
+- scrollUntilVisible: { element: "Share my kids policy with others", direction: DOWN }
+- tapOn: { rightOf: "Share my kids policy with others" }
+- extendedWaitUntil: { visible: "Revoke my kids policy\\?", timeout: 10000 }
+- takeScreenshot: PRV-05_revoke_sheet
+- tapOn: { text: "Revoke my kids policy", below: "Revoke my kids policy\\?" }
+- waitForAnimationToEnd
+- assertNotVisible: "Could not revoke kids policy.*"
+# Повторне прийняття: тап по вимкненому тоглу відкриває політику
+- tapOn: { rightOf: "Share my kids policy with others" }
+- extendedWaitUntil: { visible: ".*(Kids Safety|Privacy Policy|Data Processing Consent).*", timeout: 15000 }
+- takeScreenshot: PRV-05_reaccept
+- scrollUntilVisible: { element: "I have read and agree.*", direction: DOWN, timeout: 40000, centerElement: true }
+- tapOn: "I have read and agree.*"
+- tapOn: "Accept"
+- waitForAnimationToEnd
+- takeScreenshot: PRV-05_after_accept

@@ -1,0 +1,26 @@
+# ONB-01: 4 слайди (Stay Connected / Family Support / Smart Alerts / Peace of Mind)
+# ONB-02: Next / Skip / свайп; порядок як у дизайні
+appId: ${APP_ID}
+name: ONB-01/02 Onboarding slides
+tags: [checklist, ONB-01, ONB-02]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil: { visible: "Stay Connected", timeout: 10000 }
+- tapOn: "Next"
+- extendedWaitUntil: { visible: "Family Support", timeout: 5000 }
+- swipe: { direction: LEFT }
+- extendedWaitUntil: { visible: "Smart Alerts", timeout: 5000 }
+- tapOn: "Next"
+- extendedWaitUntil: { visible: "Peace of Mind", timeout: 5000 }
+- takeScreenshot: ONB-01_last_slide
+- tapOn: ".*(Next|Get started|Continue)"
+- extendedWaitUntil: { visible: "Create account", timeout: 10000 }
+# Skip з першого слайда
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: "Stay Connected", timeout: 10000 }
+- tapOn: "Skip"
+- extendedWaitUntil: { visible: "Create account", timeout: 10000 }

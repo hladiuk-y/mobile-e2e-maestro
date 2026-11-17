@@ -1,0 +1,35 @@
+appId: ${APP_ID}
+name: CHT-13 New chat and compose open Send a message
+tags: [chat, checklist, CHT-01]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: "Chat"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- runFlow:
+    when: { visible: "Create a group" }
+    commands:
+      - runFlow:
+          when: { visible: "Back" }
+          commands:
+            - tapOn: "Back"
+- tapOn: "Chats"
+- assertVisible: "Search"
+- runFlow:
+    when: { visible: "No chats yet" }
+    commands:
+      - assertVisible: "Start a conversation with a guardian or group."
+      - tapOn: ".*New chat"
+      - extendedWaitUntil: { visible: "Send a message", timeout: 10000 }
+      - assertVisible: "Search guardian"
+      - assertVisible: "New group"
+      - tapOn: "New group"
+      - extendedWaitUntil: { visible: "Create a group", timeout: 10000 }
+      - assertVisible: "Choose who this group is based on"
+      - assertVisible: "Add group's members"
+      - tapOn: "Back"
+      - tapOn: "Back"
+- tapOn: "Groups"
+- runFlow:
+    when: { visible: "No groups yet" }
+    commands:
+      - assertVisible: ".*Create a group"

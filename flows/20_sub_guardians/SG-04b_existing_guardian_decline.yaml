@@ -1,0 +1,15 @@
+# SG-04 (перша частина): ІСНУЮЧИЙ користувач без плану бачить запрошення, відкриває деталі і ВІДХИЛЯЄ — без пейволу
+appId: ${APP_ID}
+name: SG-04b Existing user without a plan views and declines an invitation
+tags: [sub-guardian, guardian]
+---
+- runFlow: ../../subflows/guardian/guardian_open_invitation.yaml
+- tapOn: { text: "(Decline|Reject).*", index: 0 }
+- runFlow:
+    when: { visible: ".*(Are you sure|Decline invitation).*" }
+    commands:
+      - tapOn: { text: "(Decline|Yes|Confirm).*", below: ".*(Are you sure|Decline invitation).*" }
+- extendedWaitUntil: { visible: "Invitation declined|Choose a plan to continue", timeout: 20000 }
+- takeScreenshot: SG-04b_declined
+- assertNotVisible: { text: "Choose a plan to continue", label: "SG-04: Decline відкрив пейвол замість підтвердження" }
+- assertVisible: "Invitation declined"

@@ -1,0 +1,29 @@
+# Чекліст: DEV-01 / DEV-06 — Device settings -> Clear history: попередження і успіх
+# Очікуваний текст: "This will permanently delete all activity, alarms, audio recordings, location snapshots
+# and notifications. Zones, guardians and child profile will be preserved."
+appId: ${APP_ID}
+name: RPT-04 Clear device history
+tags: [checklist, reports, devices, mock, DEV-06]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- extendedWaitUntil: { visible: "Device settings", timeout: 15000 }
+- scrollUntilVisible: { element: "(?i)clear history", direction: DOWN, timeout: 30000, centerElement: true }
+- tapOn: "(?i)clear history"
+- extendedWaitUntil: { visible: "This will permanently delete all activity.*", timeout: 10000 }
+- takeScreenshot: RPT-04_warning
+# Закрити без очищення (нативний діалог не закривається системним Back — тапаємо CANCEL)
+- tapOn: "(CANCEL|Cancel)"
+- assertVisible: "Device settings"
+- scrollUntilVisible: { element: "(?i)clear history", direction: DOWN, timeout: 30000, centerElement: true }
+- tapOn: "(?i)clear history"
+# нативний Android-діалог — кнопки великими літерами (CANCEL / CLEAR HISTORY)
+- tapOn: "(CLEAR HISTORY|Clear)"
+- extendedWaitUntil: { visible: "(History cleared successfully.|Failed to clear bracelet history)", timeout: 15000 }
+- assertNotVisible: "Failed to clear bracelet history"

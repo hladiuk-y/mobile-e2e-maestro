@@ -1,0 +1,13 @@
+# Налаштування -> Privacy & Data Security
+appId: ${APP_ID}
+---
+- runFlow: ../common/to_main.yaml
+- runFlow: ../common/open_settings.yaml
+- scrollUntilVisible:
+    element: "Privacy & Data Security"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Privacy & Data Security"
+- extendedWaitUntil:
+    visible: "Data Sharing Permissions"
+    timeout: 15000

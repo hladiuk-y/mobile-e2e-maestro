@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+name: HOME-03 Tasks banner leads to Add Zone
+tags: [home, mock, checklist, HLT-03]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: { text: "Home", leftOf: "Chat" }
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- assertVisible: "No Zones"
+- assertVisible: "Complete tasks to reach 100% protection"
+- assertVisible: ".*\\d+%"
+- tapOn: { text: ".*Add Zone", below: "Complete tasks to reach 100% protection" }
+# банер веде одразу на карту New zone (Search here), без екрана Add Zone
+- extendedWaitUntil: { visible: "Add Zone|New zone|Search here", timeout: 15000 }
+- takeScreenshot: HOME-03_add_zone
+- runFlow: ../../subflows/common/to_main.yaml

@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+name: ZON-11 Zones filters and Map view
+tags: [zones, checklist, ZON-05]
+# Передумова: є хоча б одна зона (потрібна згода Location)
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_zones.yaml
+# передумова: хоча б одна зона (без зон немає фільтрів і списку)
+- runFlow:
+    when: { visible: "No zones added" }
+    commands:
+      - runFlow:
+          file: ../../subflows/zones/create_zone.yaml
+          env: { ZONE_NAME: AutoZone, ZONE_TYPE: Safe, ZONE_RADIUS: "100" }
+      - runFlow: ../../subflows/common/open_zones.yaml
+- assertVisible: "All zones"
+- assertVisible: "Radius \\d+.*"
+- tapOn: "Safe"
+- takeScreenshot: ZON-11_safe
+- tapOn: "Panic"
+- takeScreenshot: ZON-11_panic
+- tapOn: "All zones"
+- tapOn: "Map"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- assertVisible: "Satellite"
+- tapOn: "Satellite"
+- tapOn: "Satellite"
+- tapOn: "Feed"

@@ -1,0 +1,19 @@
+# Чекліст: Guardians — без пристрою інвайт неможливий, користувач бачить пояснення
+# Передумова: на акаунті немає пристроїв
+appId: ${APP_ID}
+name: Invite guardian without paired device
+tags: [guardians, checklist, GRD-01]
+---
+- runFlow: ../../subflows/common/login.yaml
+# передумова: на акаунті немає пристрою (попередні тести могли лишити мок)
+- runFlow: { file: ../../subflows/devices/unpair_device.yaml, env: { CHILD_NAME: "AutoKid.*" } }
+- runFlow: ../../subflows/common/to_main.yaml
+- tapOn: "More"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Guardians"
+- assertVisible: ".*Invite guardian"
+- tapOn: ".*Invite guardian"
+- extendedWaitUntil:
+    visible: "No device paired.*"
+    timeout: 10000
+- tapOn: "OK"

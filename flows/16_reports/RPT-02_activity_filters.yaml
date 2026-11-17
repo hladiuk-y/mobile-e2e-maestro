@@ -1,0 +1,48 @@
+# Чекліст: ALR-04 — фільтри Activity: дата, швидкі діапазони, тип активності, Reset All, Confirm
+appId: ${APP_ID}
+name: RPT-02 Activity filters
+tags: [checklist, reports, ALR-04]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: "Activity"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Feed"
+- runFlow:
+    when: { visible: "No activity data" }
+    commands:
+      - tapOn: ".*Adjust filter"
+- runFlow:
+    when: { notVisible: "Filters" }
+    commands:
+      - tapOn: { point: "92%,20%" }
+- extendedWaitUntil: { visible: "Filters", timeout: 10000 }
+- assertVisible: "Choose Date & Time"
+- assertVisible: "Choose Type of Activities"
+# замість "Pick date" поле з поточною датою ("October 9")
+- tapOn: { text: "(Pick a date|Pick date|[A-Z][a-z]+ \\d{1,2}.*)", below: "Choose Date & Time", index: 0 }
+- tapOn: "Yesterday"
+# Confirm календаря тиснемо лише якщо календар ще відкритий (є дні тижня),
+# інакше це Confirm самої шторки фільтрів — вона закриється
+- runFlow:
+    when: { visible: "Su" }
+    commands:
+      - tapOn: { text: "Confirm", index: 0 }
+# у шторці з'явився блок Children, типи активностей нижче
+- scrollUntilVisible: { element: "SOS", direction: DOWN, timeout: 20000 }
+- tapOn: "SOS"
+- tapOn: "Confirm"
+- waitForAnimationToEnd
+- takeScreenshot: RPT-02_filtered
+- assertNotVisible: "Failed to load activity report.*"
+- assertVisible: "Activity for:.*"
+# Reset All повертає всі фільтри
+- runFlow:
+    when: { visible: "No activity data" }
+    commands:
+      - tapOn: ".*Adjust filter"
+- runFlow:
+    when: { notVisible: "Filters" }
+    commands:
+      - tapOn: { point: "92%,20%" }
+- tapOn: "Reset All"
+- tapOn: "Confirm"

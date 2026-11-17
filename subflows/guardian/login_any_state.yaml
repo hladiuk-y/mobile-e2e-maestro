@@ -1,0 +1,19 @@
+# Логін без вимоги потрапити на головний екран: після логіну може бути пейвол або повідомлення про підписку.
+# Потрібно: EMAIL, PASSWORD
+appId: ${APP_ID}
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- runFlow: { when: { visible: "Allow .* to send you notifications\\?" }, commands: [ { tapOn: "Allow" } ] }
+- runFlow: { when: { visible: "Skip" }, commands: [ { tapOn: "Skip" } ] }
+- tapOn: "Sign In"
+- extendedWaitUntil: { visible: "Forgot password\\?", timeout: 10000 }
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: ${EMAIL}
+- tapOn: "Enter your password"
+- eraseText: 80
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: { text: "Sign In", below: "Forgot password\\?" }
+- extendedWaitUntil: { visible: "Devices|View Invitation|.*invited you.*|Choose a plan to continue|Choose Your Plan|.*subscription has expired.*", timeout: 30000 }
+- runFlow: ../common/dismiss_policy.yaml

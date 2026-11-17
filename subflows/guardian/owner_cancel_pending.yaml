@@ -1,0 +1,28 @@
+# ВЛАСНИК: скасовує всі Pending-запрошення в More -> Guardians (щоб не займали місця в ліміті 4)
+# Pending -> екран "Assigned Devices" -> "Cancel invitation" -> (діалог підтвердження, текст ще не відомий)
+appId: ${APP_ID}
+---
+- runFlow: ../common/to_main.yaml
+- tapOn: "More"
+- runFlow: ../common/dismiss_policy.yaml
+- tapOn: "Guardians"
+- waitForAnimationToEnd
+- repeat:
+    while: { visible: "Pending" }
+    times: 6
+    commands:
+      - tapOn: { text: "Pending", index: 0 }
+      - extendedWaitUntil: { visible: "Cancel invitation", timeout: 15000 }
+      - tapOn: "Cancel invitation"
+      - waitForAnimationToEnd
+      - takeScreenshot: owner_cancel_confirm
+      # шторка "Cancel invite?" -> кнопка "Remove"
+      - extendedWaitUntil: { visible: "Cancel invite\\?", timeout: 10000 }
+      - tapOn: { text: ".*Remove", below: "Cancel invite\\?" }
+      - waitForAnimationToEnd
+      - takeScreenshot: owner_cancel_after
+      - runFlow:
+          when: { visible: "Assigned Devices" }
+          commands:
+            - tapOn: { text: "Back", leftOf: "Assigned Devices" }
+            - waitForAnimationToEnd

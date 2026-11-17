@@ -1,0 +1,6 @@
+# Робочий простір Maestro (Android)
+flows:
+  - "flows/**"
+# Виключення тегів (signup, setup, consent, destructive …) задає run.sh
+executionOrder:
+  continueOnFailure: true

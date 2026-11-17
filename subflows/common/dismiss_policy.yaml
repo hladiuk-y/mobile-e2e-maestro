@@ -1,0 +1,19 @@
+# Закриває повноекранну Kids Safety & Privacy Policy, якщо вона вискочила.
+# Вона з'являється на Home / Activity / Map / Report / More, коли згода Location або AI вимкнена
+# (і, за спостереженням, після логіну навіть коли згоду вже приймали — див. NEW_consent_not_repeated).
+# Закриваємо хрестиком (X у правому верхньому куті шторки). Системний Back НЕ використовуємо:
+# на цій шторці він закриває весь застосунок.
+appId: ${APP_ID}
+---
+- repeat:
+    while:
+      visible: "Kids Safety & Privacy Policy"
+    times: 3
+    commands:
+      - scrollUntilVisible:
+          element: "Kids Safety & Privacy Policy"
+          direction: UP
+          timeout: 5000
+      - tapOn:
+          point: "91%,11%"
+      - waitForAnimationToEnd

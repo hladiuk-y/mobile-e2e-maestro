@@ -1,0 +1,13 @@
+# Назад з пункту Help Center. Системний Back інколи закриває й сам Help Center,
+# тож якщо список FAQ зник — відкриваємо Help Center знову.
+appId: ${APP_ID}
+---
+- back
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "FAQ"
+      visible: "Help Center"
+    commands:
+      - tapOn: "Help Center"
+      - extendedWaitUntil: { visible: "FAQ", timeout: 10000 }

@@ -1,0 +1,20 @@
+# SG-08 (телефон): підписка власника закінчилась -> дії, що потребують плану, відкривають пейвол
+appId: ${APP_ID}
+name: SG-08 Owner plan expired - owner gets the paywall
+tags: [sub-guardian, owner, expired]
+---
+- runFlow: ../../subflows/guardian/login_any_state.yaml
+- runFlow:
+    when: { visible: "Devices" }
+    commands:
+      - tapOn: "More"
+      - runFlow:
+          when: { notVisible: "Create new zone|No zones added|All zones" }
+          commands:
+            - tapOn: "Zones"
+      - runFlow:
+          when: { visible: "Create new zone" }
+          commands:
+            - tapOn: "Create new zone"
+- extendedWaitUntil: { visible: "Choose a plan to continue|Choose Your Plan", timeout: 30000 }
+- takeScreenshot: SG-08_owner_paywall

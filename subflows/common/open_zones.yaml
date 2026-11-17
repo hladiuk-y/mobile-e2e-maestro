@@ -1,0 +1,19 @@
+# Екран Zones (More -> Zones -> Feed)
+appId: ${APP_ID}
+---
+- runFlow: to_main.yaml
+- tapOn: "More"
+- runFlow: dismiss_policy.yaml
+- runFlow:
+    when:
+      notVisible: "Create new zone"
+    commands:
+      - tapOn: "Zones"
+- tapOn: "Feed"
+- runFlow: dismiss_policy.yaml
+# Фільтри видно лише тоді, коли є хоча б одна зона
+- runFlow:
+    when:
+      visible: "All zones"
+    commands:
+      - tapOn: "All zones"

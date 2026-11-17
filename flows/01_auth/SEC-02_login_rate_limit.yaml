@@ -1,0 +1,25 @@
+# SEC-02: спам логіну -> rate limiting з коректним повідомленням (UI-частина)
+appId: ${APP_ID}
+name: SEC-02 Login rate limiting
+tags: [checklist, SEC-02, security]
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- runFlow:
+    when: { visible: "Skip" }
+    commands:
+      - tapOn: "Skip"
+- tapOn: "Sign In"
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: ${EMAIL}
+- tapOn: "Enter your password"
+- eraseText: 80
+- inputText: "WrongPass#000"
+- hideKeyboard
+- repeat:
+    times: 12
+    commands:
+      - tapOn: { text: "Sign In", below: "Forgot password\\?" }
+      - waitForAnimationToEnd
+- takeScreenshot: SEC-02_after_12_attempts
+- assertVisible: ".*(Too many|too many|try again later|Please wait|locked).*"

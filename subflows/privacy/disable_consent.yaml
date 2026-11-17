@@ -1,0 +1,22 @@
+# Вимикає згоду CONSENT_DESC (regex опису під назвою згоди) і лишає її вимкненою.
+#   Location / Audio: тап -> шторка з наслідками -> Disable
+#   якщо замість цього відкрилась політика — згода вже була OFF: закриваємо X
+# CONSENT_SHEET_ONLY=true — лише відкрити шторку з наслідками і не натискати Disable
+appId: ${APP_ID}
+---
+- runFlow: tap_consent_toggle.yaml
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Kids Safety & Privacy Policy"
+    commands:
+      - runFlow: ../common/dismiss_policy.yaml
+- runFlow:
+    when:
+      visible: "If you disable this permission:"
+      true: ${typeof CONSENT_SHEET_ONLY === 'undefined' || CONSENT_SHEET_ONLY != 'true'}
+    commands:
+      - tapOn:
+          text: "Disable"
+          below: "If you disable this permission:"
+      - waitForAnimationToEnd

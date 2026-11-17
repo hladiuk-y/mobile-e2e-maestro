@@ -1,0 +1,11 @@
+# Нова скринька + реєстрація до екрана "Complete your profile" (без покупки)
+appId: ${APP_ID}
+---
+- runScript: ../../scripts/mail_create.js
+- runFlow: create_account.yaml
+- runFlow: verify_email_code.yaml
+- runFlow: consent_in_app.yaml
+- runFlow: consent_via_email_link.yaml
+- extendedWaitUntil:
+    visible: "Complete your profile|Choose a plan to continue"
+    timeout: 15000

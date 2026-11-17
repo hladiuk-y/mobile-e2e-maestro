@@ -1,0 +1,23 @@
+# Список налаштувань (Profile & Account, Help Center, Privacy ...)
+# Аватарка працює як перемикач: другий тап закриває список, тому тапаємо рівно один раз.
+appId: ${APP_ID}
+---
+- tapOn:
+    text: "Home"
+    leftOf: "Chat"
+- runFlow: dismiss_policy.yaml
+- runFlow:
+    when:
+      visible: ${AVATAR}
+    commands:
+      - tapOn: ${AVATAR}
+- runFlow:
+    when:
+      notVisible: ${AVATAR}
+    commands:
+      - tapOn:
+          point: "89%,6%"
+# Список з'являється з анімацією, тож чекаємо довше
+- extendedWaitUntil:
+    visible: "Profile & Account"
+    timeout: 15000

@@ -1,0 +1,32 @@
+# AUTH-09: вхід акаунтом, у якого не підтверджено email -> «Account is not verified»
+appId: ${APP_ID}
+name: AUTH-09 Unverified account message
+tags: [checklist, AUTH-09]
+env:
+  PASSWORD: ${NEW_ACCOUNT_PASSWORD}
+---
+- runScript: ../../scripts/mail_create.js
+- runFlow: ../../subflows/signup/create_account.yaml
+- extendedWaitUntil: { visible: "Enter Code", timeout: 15000 }
+# Код не вводимо, перезапускаємо і пробуємо увійти
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when: { visible: "Skip" }
+    commands:
+      - tapOn: "Skip"
+- tapOn: "Sign In"
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: ${output.email}
+- tapOn: "Enter your password"
+- eraseText: 80
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: { text: "Sign In", below: "Forgot password\\?" }
+- waitForAnimationToEnd
+- takeScreenshot: AUTH-09_unverified
+- assertVisible: ".*(not verified|verify your (account|email)|Enter Code|Verify Your Account).*"
+- assertNotVisible: "Activity"

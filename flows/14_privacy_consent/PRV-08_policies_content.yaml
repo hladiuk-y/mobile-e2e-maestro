@@ -1,0 +1,16 @@
+# Чекліст: SET-03 — Kids Policy Compliance і Data Retention Controls мають свій контент
+appId: ${APP_ID}
+name: PRV-08 Kids Policy Compliance and Data Retention content
+tags: [checklist, privacy, SET-03]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/open_privacy.yaml
+- tapOn: "Kids Policy Compliance"
+- assertVisible: "COPPA Compliance"
+- scrollUntilVisible: { element: "Right to data portability and export", direction: DOWN, timeout: 20000 }
+- back
+- tapOn: "Data Retention Controls"
+- waitForAnimationToEnd
+- takeScreenshot: PRV-08_retention
+- assertVisible: "(?i).*retention.*"
+- assertNotVisible: "COPPA Compliance"

@@ -1,0 +1,37 @@
+# ОДНОРАЗОВО: створює постійний тестовий акаунт із доступною поштою (mail.tm).
+# Після прогону: ./scripts/save_creds.sh && source ~/.zshrc  (запише QA_EMAIL / QA_PASSWORD / QA_MAIL_PASSWORD / QA_AVATAR)
+# Купує тестову підписку Basic (Google Play license tester).
+appId: ${APP_ID}
+name: SETUP - create test account with mailbox access
+tags: [setup]
+env:
+  PASSWORD: ${NEW_ACCOUNT_PASSWORD}
+  FULL_NAME: Autotest
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+---
+- runFlow: ../../subflows/signup/to_complete_profile.yaml
+# пароль скриньки — одразу в лог, щоб не загубився, навіть якщо далі щось упаде
+- evalScript: ${console.log('=== ACCOUNT READY === QA_EMAIL=' + output.email + '  QA_MAIL_PASSWORD=' + output.mailPassword)}
+- runFlow: ../../subflows/onboarding/complete_profile.yaml
+- runFlow: ../../subflows/onboarding/choose_plan.yaml
+# після оплати застосунок знову просить підтвердити згоду
+- runFlow: ../../subflows/signup/consent_again_after_purchase.yaml
+# профіль може з'явитися вже після оплати
+- runFlow: ../../subflows/onboarding/complete_profile.yaml
+# після оплати і повторної згоди застосунок знову показує вибір плану — пробуємо ще раз
+# (Google Play відповість "already subscribed" -> Restore, див. choose_plan.yaml)
+- runFlow:
+    when: { visible: "Choose a plan to continue" }
+    commands:
+      - takeScreenshot: SETUP_plan_selection_again_after_purchase
+      - runFlow: ../../subflows/onboarding/choose_plan.yaml
+- runFlow:
+    when: { visible: "Complete your profile" }
+    commands:
+      - runFlow: { file: ../../subflows/onboarding/complete_profile.yaml, env: { FULL_NAME: Autotest } }
+- runFlow: ../../subflows/onboarding/pair_mock_device.yaml
+- runFlow: ../../subflows/onboarding/skip_zone_and_guardian.yaml
+# Тести очікують акаунт без пристрою
+- runFlow: ../../subflows/devices/unpair_device.yaml
+- evalScript: ${console.log('=== ACCOUNT READY === QA_EMAIL=' + output.email + '  QA_MAIL_PASSWORD=' + output.mailPassword)}

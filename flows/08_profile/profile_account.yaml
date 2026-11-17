@@ -1,0 +1,64 @@
+# Чекліст: Profile & Settings — Profile & Account, Change Password (валідація),
+#          Two-Factor Authentication (вибір методу), Language & Region
+appId: ${APP_ID}
+name: Profile & Account screens
+tags: [profile, checklist, PRF-03, PRF-04, PRF-05, LOC-01]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Profile & Account"
+- assertVisible: "Profile Information"
+- assertVisible: ${EMAIL}
+# Change Password: нові паролі не збігаються
+- scrollUntilVisible: { element: "Change Password", direction: DOWN }
+- tapOn: "Change Password"
+- extendedWaitUntil: { visible: "Update password", timeout: 10000 }
+- tapOn: "Your current password"
+- inputText: ${PASSWORD}
+- tapOn: "Enter new password"
+- inputText: "Newpass#2026"
+- tapOn: "Re-enter your new password"
+- inputText: "Other#2026"
+- hideKeyboard
+- tapOn: "Update password"
+- extendedWaitUntil:
+    visible: ".*(match|same).*"
+    timeout: 10000
+- runFlow: ../../subflows/common/to_main.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Profile & Account"
+# 2FA: шторка з методами відкривається і закривається без увімкнення
+# 2FA — тогл праворуч від назви: центруємо рядок і тапаємо тогл за координатою
+# тогл у картці 2FA; якщо метод уже збережено — одразу шторка з кодом
+- scrollUntilVisible: { element: "Two-Factor Authentication", direction: DOWN, timeout: 40000, speed: 70, visibilityPercentage: 50 }
+- runFlow: ../../subflows/profile/tap_2fa_toggle.yaml
+# якщо метод збережено, але 2FA вимкнено — діалог "Re-enable 2FA?" з Continue
+- extendedWaitUntil: { visible: "(Enable 2FA|Re-enable 2FA\\?)", timeout: 10000 }
+- runFlow:
+    when: { notVisible: ".*(6-digit code has been sent|Re-enable 2FA).*" }
+    commands:
+      - assertVisible: "Email OTP"
+      - assertVisible: "Authenticator App"
+- back
+- runFlow:
+    when:
+      notVisible: "Profile Information"
+    commands:
+      - runFlow: ../../subflows/common/to_main.yaml
+      - runFlow: ../../subflows/common/open_settings.yaml
+      - tapOn: "Profile & Account"
+# Language & Region: очікуємо список мов
+- scrollUntilVisible: { element: "English", direction: UP }
+- tapOn: "English"
+- waitForAnimationToEnd
+# поле мови тепер автокомпліт — список може не з'явитись одразу після фокусу; вводимо частину назви
+- runFlow:
+    when: { notVisible: ".*(Español|Français|中文|हिन्दी|العربية).*" }
+    commands:
+      - eraseText: 10
+      - inputText: "Esp"
+- takeScreenshot: language_picker
+- extendedWaitUntil: { visible: ".*(Español|Français|中文|हिन्दी|العربية).*", timeout: 8000 }
+# мову не змінюємо — закриваємо без вибору
+- hideKeyboard
+- back

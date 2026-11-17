@@ -1,0 +1,24 @@
+# AUD-03: Lost Mode вимагає підключений пристрій; для пристрою з «Connection Lost» має бути пояснення
+appId: ${APP_ID}
+name: AUD-03 Lost Mode requires connected device
+tags: [checklist, AUD-03, devices, mock]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: ${CHILD_NAME}
+- extendedWaitUntil: { visible: "Device settings", timeout: 15000 }
+- tapOn: { text: ".*Settings", below: "Device settings" }   # вкладка Settings, не заголовок "Device settings"
+- scrollUntilVisible: { element: "Lost Mode", direction: DOWN }
+- tapOn: { rightOf: "Turn on Lost Mode.*" }   # перемикач навпроти опису
+- waitForAnimationToEnd
+- takeScreenshot: AUD-03_lost_mode
+# Якщо пристрій не на зв'язку — пояснення замість мовчазного вмикання
+- runFlow:
+    when: { visible: ".*Connection Lost.*" }
+    commands:
+      - assertVisible: ".*(connect|offline|not connected).*"

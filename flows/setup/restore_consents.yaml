@@ -1,0 +1,8 @@
+# Службовий тест: повертає акаунт у стан "усі згоди прийняті" (Location, Audio, AI)
+# Запуск: ./run.sh restore-consents   (потрібен QA_MAIL_PASSWORD)
+appId: ${APP_ID}
+name: Restore all consents via email link
+tags: [setup, restore-consents, mailbox, consent]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/restore_consents.yaml

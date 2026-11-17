@@ -1,0 +1,7 @@
+# Службовий: логін і від'єднання всіх (мок) пристроїв — щоб акаунт був у стані, який очікують тести
+appId: ${APP_ID}
+name: SETUP - unpair all devices
+tags: [setup]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/unpair_device.yaml

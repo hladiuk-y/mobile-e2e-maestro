@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+name: GRD-11 Guardians list and guardian details
+tags: [guardians, mock, checklist, GRD-02]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: "More"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Guardians"
+- assertVisible: ".*Invite guardian"
+# перша картка — сам власник; на ній чипи дітей
+- assertVisible: ${CHILD_NAME}
+- tapOn:
+    text: ${CHILD_NAME}
+    index: 0
+- extendedWaitUntil: { visible: "Assigned Devices", timeout: 10000 }
+- assertVisible: "Available Devices"
+- assertVisible: ".*Add device"
+- assertVisible: ".*\\d+%"
+- takeScreenshot: GRD-11_details
+- tapOn: "Back"
+- assertVisible: ".*Invite guardian"

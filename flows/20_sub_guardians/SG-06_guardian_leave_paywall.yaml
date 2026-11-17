@@ -1,0 +1,50 @@
+# SG-06 (емулятор): гардіан сам виходить з браслета (DELETE /bracelets/{id}/guardians/me) -> пейвол з Back
+# Передумова: гардіан прийняв інвайт (SG-02), інших браслетів немає. Логін G_EMAIL / PASSWORD.
+# у гардіана в General Info внизу кнопка "Disconnect" (у власника там Delete Device)
+appId: ${APP_ID}
+name: SG-06 Guardian leaves the bracelet - paywall with Back
+tags: [sub-guardian, guardian]
+env:
+  CHILD_NAME: AutoKid
+---
+- runFlow: { file: ../../subflows/common/login.yaml, env: { EMAIL: "${G_EMAIL}" } }
+- tapOn: "Devices"
+- tapOn: "${CHILD_NAME}"
+- waitForAnimationToEnd
+- runFlow:
+    when: { visible: ".*General Info" }
+    commands:
+      - tapOn: ".*General Info"
+- scrollUntilVisible:
+    element: ".*(Disconnect|Leave|Remove me|Remove yourself|Stop being guardian|Leave device).*"
+    direction: DOWN
+    timeout: 40000
+    visibilityPercentage: 30
+- takeScreenshot: SG-06_leave_option
+- tapOn: ".*(Disconnect|Leave|Remove me|Remove yourself|Stop being guardian|Leave device).*"
+- runFlow:
+    when: { visible: ".*(Are you sure|Leave this device|Remove|Disconnect).*\\?" }
+    commands:
+      - takeScreenshot: SG-06_confirm_dialog
+      - tapOn: { text: ".*(Disconnect|Leave|Remove|Yes|Confirm)", below: ".*(Are you sure|Leave this device|Remove|Disconnect).*\\?" }
+- waitForAnimationToEnd
+# Після Disconnect гардіан у Devices бачить "No devices connected" — Devices/Zones доступні
+# без підписки (GET /bracelets/owned, /zones), тому пейвол чекаємо на Home / Activity
+- takeScreenshot: SG-06_after_disconnect
+- runFlow:
+    when: { notVisible: "Choose a plan to continue|Choose Your Plan" }
+    commands:
+      - runFlow:
+          when: { visible: "Home" }
+          commands:
+            - tapOn: { text: "Home", leftOf: "Chat" }
+            - waitForAnimationToEnd
+- runFlow:
+    when: { notVisible: "Choose a plan to continue|Choose Your Plan" }
+    commands:
+      - runFlow:
+          when: { visible: "Activity" }
+          commands:
+            - tapOn: "Activity"
+            - waitForAnimationToEnd
+- runFlow: ../../subflows/guardian/assert_paywall_with_back.yaml

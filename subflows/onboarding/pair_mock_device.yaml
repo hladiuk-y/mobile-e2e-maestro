@@ -1,0 +1,21 @@
+# Pairing device -> мок-пристрій -> Add child profile -> Save device
+# Потрібно: MOCK_DEVICE, CHILD_NAME, CHILD_AGE
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Let's connect your device"
+    timeout: 15000
+- tapOn: "Start Pairing"
+- extendedWaitUntil:
+    visible: ${MOCK_DEVICE}
+    timeout: 30000
+- tapOn: ${MOCK_DEVICE}
+- extendedWaitUntil:
+    visible: "Device paired successfully"
+    timeout: 30000
+- tapOn: "Enter child's name"
+- inputText: ${CHILD_NAME}
+- tapOn: "1-18"
+- inputText: ${CHILD_AGE}
+- hideKeyboard
+- tapOn: "Save device"

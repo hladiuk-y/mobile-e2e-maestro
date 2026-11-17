@@ -1,0 +1,12 @@
+# Kids Safety & Privacy Policy у застосунку -> Accept
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Kids Safety & Privacy Policy"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "I have read and agree.*"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "I have read and agree.*"
+- tapOn: "Accept"

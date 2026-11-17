@@ -1,0 +1,49 @@
+# Чекліст: AUTH — Невірний пароль / неіснуючий акаунт -> помилка
+appId: ${APP_ID}
+name: Login with invalid credentials
+tags: [auth, validation, checklist, AUTH-06]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+- tapOn: "Sign In"
+# 1. Порожні поля: вхід не відбувається
+- tapOn:
+    text: "Sign In"
+    below: "Forgot password\\?"
+- assertVisible: "Forgot password\\?"
+# 2. Існуючий email + невірний пароль
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: ${EMAIL}
+- tapOn: "Enter your password"
+- eraseText: 80
+- inputText: "WrongPass#000"
+- hideKeyboard
+- tapOn:
+    text: "Sign In"
+    below: "Forgot password\\?"
+- extendedWaitUntil:
+    visible: ".*(incorrect|invalid|wrong|not found).*"
+    timeout: 15000
+- takeScreenshot: login_wrong_password
+- assertNotVisible: "User not found"
+- assertNotVisible: "Activity"
+# 3. Неіснуючий акаунт
+- tapOn: ${EMAIL}
+- eraseText
+- inputText: "no.such.user.wb@example.com"
+- hideKeyboard
+- tapOn:
+    text: "Sign In"
+    below: "Forgot password\\?"
+- extendedWaitUntil:
+    visible: ".*(not found|incorrect|invalid|does not exist).*"
+    timeout: 15000
+- takeScreenshot: login_nonexistent_account

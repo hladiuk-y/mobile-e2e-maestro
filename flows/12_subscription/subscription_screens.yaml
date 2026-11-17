@@ -1,0 +1,41 @@
+# Чекліст: Subscription & Payments — поточний план, ціна, Change plan,
+#          Monthly/Annual, Compare Plans (без покупки)
+appId: ${APP_ID}
+name: Subscription screens (no purchase)
+tags: [subscription, checklist, SUB-01, SUB-02, SUB-08]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Subscription & Payments"
+- extendedWaitUntil: { visible: "Your Subscription", timeout: 15000 }
+- assertVisible: "Active"
+- assertVisible: "Next billing:"
+# Ціна має бути, а не "-"
+- assertVisible: ".*\\d+[.,]\\d{2}.*"
+- takeScreenshot: subscription_current
+- tapOn: "Change plan"
+- extendedWaitUntil: { visible: "Choose Your Plan", timeout: 10000 }
+- tapOn: "Monthly"
+- assertVisible: "Premium"
+- assertVisible: "Basic"
+- tapOn: "Annual"
+- assertVisible: ".*15.*%.*"
+- takeScreenshot: subscription_annual
+# SUB-08: у MVP немає downgrade / купонів
+- assertNotVisible: ".*([Cc]oupon|[Pp]romo code|Downgrade).*"
+- scrollUntilVisible: { element: ".*Compare Plans", direction: DOWN, timeout: 40000, speed: 70, visibilityPercentage: 50 }
+- tapOn: ".*Compare Plans"
+- extendedWaitUntil: { visible: "Feature comparison", timeout: 10000 }
+- assertVisible: "Safety Alerts"
+- assertVisible: "Basic"
+- assertVisible: "Premium"
+- scrollUntilVisible: { element: "Communication & Guardians", direction: DOWN, timeout: 60000, speed: 80, visibilityPercentage: 50 }
+- assertVisible: "Device limit"
+- takeScreenshot: subscription_compare
+# Шторку закриваємо хрестиком (X праворуч від заголовка)
+- scrollUntilVisible: { element: "Feature comparison", direction: UP, timeout: 60000 }
+# закрити порівняння: X праворуч від заголовка (above "Safety Alerts" — щоб не влучити в системну Back)
+- tapOn: { rightOf: "Feature comparison", above: "Safety Alerts" }
+- assertNotVisible: "Feature comparison"
+# після закриття список планів прокручений донизу — заголовок шукаємо скролом угору
+- scrollUntilVisible: { element: "Choose Your Plan", direction: UP, timeout: 20000 }

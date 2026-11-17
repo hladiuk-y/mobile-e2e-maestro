@@ -1,0 +1,30 @@
+# SG-05 (емулятор, продовження SG-01 з іншим гардіаном): Decline, браслетів немає -> пейвол з Back
+appId: ${APP_ID}
+name: SG-05 Guardian declines, no bracelets - paywall with Back
+tags: [sub-guardian, guardian]
+---
+- launchApp: { stopApp: false }
+- tapOn: { text: "(Decline|Reject|Not now).*", index: 0 }
+- runFlow:
+    when: { visible: ".*(Are you sure|Decline invitation).*" }
+    commands:
+      - tapOn: { text: "(Decline|Yes|Confirm).*", below: ".*(Are you sure|Decline invitation).*" }
+- waitForAnimationToEnd
+- takeScreenshot: SG-05_after_decline
+# після Decline екран "Invitation declined — You were not added to this family invitation…" + кнопка "Go home"
+- extendedWaitUntil: { visible: "Invitation declined|Choose a plan to continue|Choose Your Plan|Devices", timeout: 20000 }
+- runFlow:
+    when: { visible: "Go home" }
+    commands:
+      - tapOn: "Go home"
+      - waitForAnimationToEnd
+      - takeScreenshot: SG-05_after_go_home
+# пейвол має з'явитися на наступному запиті: якщо одразу не з'явився — відкриваємо Devices
+- runFlow:
+    when: { notVisible: "Choose a plan to continue|Choose Your Plan" }
+    commands:
+      - runFlow:
+          when: { visible: "Devices" }
+          commands:
+            - tapOn: "Devices"
+- runFlow: ../../subflows/guardian/assert_paywall_with_back.yaml

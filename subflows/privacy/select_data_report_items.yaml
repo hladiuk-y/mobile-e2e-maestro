@@ -1,0 +1,14 @@
+# Download My Data: позначає чекбокси "Account and Profile Info" і "Location history".
+# Тап по тексту чекбокс не ставить — тапаємо сам чекбокс праворуч від назви;
+# below/above відсікають Edge panels і системні кнопки.
+appId: ${APP_ID}
+---
+- scrollUntilVisible: { element: "Account and Profile Info.*", direction: UP, timeout: 20000 }
+- tapOn:
+    rightOf: "Account and Profile Info"
+    below: "Select data you'll receive\\."
+    above: ".* Safety Data"
+- tapOn:
+    rightOf: "Location history"
+    below: "AI-Enabled Audio Recordings"
+    above: "Safety Alerts and Activity"

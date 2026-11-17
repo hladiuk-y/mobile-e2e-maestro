@@ -1,0 +1,30 @@
+# SG-02 (повторно, з логіном): гардіан, який УЖЕ прийняв запрошення, працює на підписці власника.
+# Логін G_EMAIL / PASSWORD -> Devices (AutoKid), Home, Zones, Activity без пейволу.
+# Передумова: план власника активний (тестова підписка живе ~30 хв після покупки).
+appId: ${APP_ID}
+name: SG-02b Guardian with accepted invite uses the owner's plan (after login)
+tags: [sub-guardian, guardian]
+env:
+  CHILD_NAME: AutoKid
+---
+- runFlow: { file: ../../subflows/guardian/login_any_state.yaml, env: { EMAIL: "${G_EMAIL}" } }
+- takeScreenshot: SG-02b_after_login
+- assertNotVisible: { text: "Choose a plan to continue", label: "SG-02: гардіану з прийнятим запрошенням показали вибір плану після логіну" }
+- tapOn: "Devices"
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- extendedWaitUntil: { visible: "${CHILD_NAME}", timeout: 20000 }
+- takeScreenshot: SG-02b_devices
+- tapOn: { text: "Home", leftOf: "Chat" }
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- tapOn: "More"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- runFlow:
+    when: { notVisible: "Create new zone|No zones added|All zones" }
+    commands:
+      - tapOn: "Zones"
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- tapOn: "Activity"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- runFlow: ../../subflows/guardian/assert_no_paywall.yaml
+- takeScreenshot: SG-02b_activity

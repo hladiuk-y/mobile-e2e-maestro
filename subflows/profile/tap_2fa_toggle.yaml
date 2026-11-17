@@ -1,0 +1,8 @@
+# Тогл Two-Factor Authentication у Profile & Account.
+# Тогл праворуч від назви; обмеження below/above відсікають Edge panels і системні кнопки.
+appId: ${APP_ID}
+---
+- tapOn:
+    rightOf: "Two-Factor Authentication"
+    below: "Change Password"
+    above: "Delete Account"

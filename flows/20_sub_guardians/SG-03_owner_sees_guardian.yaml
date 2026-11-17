@@ -1,0 +1,12 @@
+# SG-03 (телефон): власник бачить прийнятого гардіана, інвайт не Pending
+appId: ${APP_ID}
+name: SG-03 Owner sees the accepted guardian
+tags: [sub-guardian, owner]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: "More"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Guardians"
+- waitForAnimationToEnd
+- takeScreenshot: SG-03_owner_guardians
+- assertNotVisible: { text: "Pending", label: "SG-03: інвайт гардіана досі Pending після Accept" }

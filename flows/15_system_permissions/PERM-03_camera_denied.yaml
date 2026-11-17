@@ -1,0 +1,26 @@
+# Чекліст: PRF-01 — фото профілю з камери при забороненому дозволі Camera
+# Очікування: "To use the camera, camera access is required. Please grant permission in app settings."
+appId: ${APP_ID}
+name: PERM-03 Camera permission denied for avatar
+tags: [checklist, permissions, PRF-01]
+---
+- runFlow: ../../subflows/common/login.yaml
+- stopApp
+- launchApp:
+    stopApp: true
+    permissions:
+      camera: deny
+- extendedWaitUntil: { visible: "Activity", timeout: 30000 }
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Profile & Account"
+- extendedWaitUntil: { visible: "Profile Information", timeout: 10000 }
+# аватар між заголовком екрана і "Profile Information" (без below тапало статус-бар)
+# селектор потрапляв на «Log out» у хедері — тапаємо центр аватара
+- tapOn: { point: "50%,15%" }
+- extendedWaitUntil: { visible: "Camera", timeout: 10000 }
+- tapOn: "Camera"
+- runFlow: ../../subflows/common/dismiss_system_dialogs.yaml
+- extendedWaitUntil:
+    visible: "To use the camera, camera access is required.*"
+    timeout: 10000
+- takeScreenshot: PERM-03_camera_message

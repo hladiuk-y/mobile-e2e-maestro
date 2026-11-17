@@ -1,0 +1,66 @@
+# GRD-05: власник скасовує pending-інвайт
+# GRD-09: ліміт гардіанів Basic = 4, п'ятий блокується
+# ПЕРЕВІРИТИ: тексти скасування інвайту на Android
+appId: ${APP_ID}
+name: GRD-05/09 Cancel invite and guardian limit
+tags: [checklist, GRD-05, GRD-09, SUB-07, mock]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: "More"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Guardians"
+- repeat:
+    times: 4
+    commands:
+      - tapOn: ".*Invite guardian"
+      - evalScript: ${output.grdEmail = 'grd' + Date.now() + '@example.com'}
+      - tapOn: { below: "Email or phone", index: 0 }
+      - inputText: ${output.grdEmail}
+      - hideKeyboard
+      # на 4-му інвайті email інколи не вводився (поле не отримало фокус) — повторюємо
+      - runFlow:
+          when: { notVisible: "${output.grdEmail}" }
+          commands:
+            - tapOn: { below: "Email or phone", index: 0 }
+            - inputText: ${output.grdEmail}
+            - hideKeyboard
+      - assertVisible: "${output.grdEmail}"
+      - tapOn: { text: "All|AutoKid.*", below: "Choose the device", index: 0 }
+      - tapOn: "Send invite"
+      - extendedWaitUntil: { visible: "Pending", timeout: 20000 }
+      # «Back» є і в системній навбарі Samsung (accessibility), тож умова завжди спрацьовувала
+      # і тест виходив зі списку гардіанів. Повертаємось лише якщо ще відкрита форма інвайту.
+      - runFlow:
+          when: { visible: "Send invite" }
+          commands:
+            - tapOn: "Back"
+# 5-й інвайт на Basic має блокуватися з поясненням
+- tapOn: ".*Invite guardian"
+- waitForAnimationToEnd
+- takeScreenshot: GRD-09_fifth_invite
+- assertVisible: ".*(limit|Limit|Premium|maximum).*"
+- runFlow:
+    when: { visible: "OK" }
+    commands:
+      - tapOn: "OK"
+- back
+# GRD-05: скасування pending-інвайтів
+- repeat:
+    while:
+      visible: "Pending"
+    times: 5
+    commands:
+      - tapOn: "Pending"
+      - tapOn: ".*(Cancel invite|Cancel invitation|Remove|Revoke).*"
+      - runFlow:
+          when: { visible: ".*(Are you sure|Cancel this invite).*" }
+          commands:
+            - tapOn: { text: ".*(Cancel|Remove|Revoke|Yes)", below: ".*(Are you sure|Cancel this invite).*" }
+      - waitForAnimationToEnd
+- assertNotVisible: "Pending"

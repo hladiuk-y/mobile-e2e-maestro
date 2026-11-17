@@ -1,0 +1,9 @@
+# ВЛАСНИК (телефон): запрошення гардіана G_EMAIL на AutoKid
+appId: ${APP_ID}
+name: SG-01a Owner invites guardian
+tags: [sub-guardian, owner]
+env:
+  CHILD_NAME: AutoKid
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/guardian/owner_invite.yaml

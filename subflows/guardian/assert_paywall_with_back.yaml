@@ -1,0 +1,14 @@
+# Пейвол (вибір плану) відкрився і має кнопку Back застосунку (не системну), яка повертає в застосунок.
+# "Back" є і в системній навбарі Samsung/емулятора — тому шукаємо Back ВИЩЕ заголовка пейволу.
+appId: ${APP_ID}
+---
+- extendedWaitUntil: { visible: "Choose a plan to continue|Choose Your Plan", timeout: 30000 }
+- takeScreenshot: guardian_paywall
+- assertVisible:
+    text: ".*Back"
+    above: "Choose a plan to continue|Choose Your Plan"
+    label: "На пейволі, відкритому в застосунку, є кнопка Back"
+- tapOn: { text: ".*Back", above: "Choose a plan to continue|Choose Your Plan" }
+- waitForAnimationToEnd
+- takeScreenshot: guardian_after_paywall_back
+- assertNotVisible: "Choose a plan to continue"

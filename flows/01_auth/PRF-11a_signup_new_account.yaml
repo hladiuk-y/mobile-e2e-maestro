@@ -1,0 +1,22 @@
+# PRF-11a (крок 1 з 2): реєстрація нового одноразового акаунта і онбординг з мок-пристроєм (Skip на пейрингу більше немає).
+# Після тесту додаток лишається залогіненим у новий акаунт — НЕ перезапускай і не логінься іншим акаунтом
+# до запуску PRF-11b (видалення).
+# Основний тестовий акаунт не зачіпається. Потрібна тестова підписка Google Play (license tester).
+appId: ${APP_ID}
+name: PRF-11a Sign up new account (step 1 of 2)
+tags: [checklist, PRF-06, own-account]
+env:
+  PASSWORD: ${NEW_ACCOUNT_PASSWORD}
+  FULL_NAME: Autotest
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+---
+- runFlow: ../../subflows/signup/to_complete_profile.yaml
+- evalScript: ${console.log('=== PRF-11 ACCOUNT === ' + output.email + '  password=' + PASSWORD)}
+- runFlow: ../../subflows/onboarding/complete_profile.yaml
+- runFlow: ../../subflows/onboarding/choose_plan.yaml
+# на екрані "Let's connect your device" більше немає "Skip for now" — пейримо мок-пристрій
+- runFlow: ../../subflows/onboarding/pair_mock_device.yaml
+- runFlow: ../../subflows/onboarding/skip_zone_and_guardian.yaml
+- assertVisible: "Activity"
+- takeScreenshot: PRF-11a_home_new_account

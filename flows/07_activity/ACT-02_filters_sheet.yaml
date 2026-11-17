@@ -1,0 +1,42 @@
+appId: ${APP_ID}
+name: ACT-02 Activity filters sheet
+tags: [activity, reports, checklist, ALR-04]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: "Activity"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Feed"
+- assertVisible: "Activity for:.*"
+# фільтр — іконка праворуч від сортування
+- tapOn: { point: "89%,19%" }
+- extendedWaitUntil: { visible: "Filters", timeout: 10000 }
+- assertVisible: "Reset All"
+- assertVisible: "Choose Date & Time"
+- assertVisible: "Pick time"
+- assertVisible: "Children"
+- assertVisible: "All.*"   # у секції Children тепер "All Activities"/"All ..."
+- assertVisible: ${CHILD_NAME}
+- assertVisible: "Choose Type of Activities"
+- assertVisible: "All Activities"
+- assertVisible: "SOS"
+- assertVisible: "Geofence"
+- assertVisible: "Audio"
+- assertVisible: "Tamper"
+- assertVisible: "Impact Detection"
+- tapOn: "SOS"
+- tapOn: "Reset All"
+- tapOn: "Confirm"
+- waitForAnimationToEnd
+- assertVisible: "Activity for:.*"
+- tapOn: "Map"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- assertVisible: "Activity for:.*"
+- tapOn: "Report"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- assertVisible: "Activity for:.*"

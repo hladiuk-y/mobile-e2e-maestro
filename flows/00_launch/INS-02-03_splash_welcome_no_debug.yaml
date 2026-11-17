@@ -1,0 +1,15 @@
+# INS-02: Splash -> Welcome/Onboarding без затримок і крашів
+# INS-03: немає debug-банерів / dev-меню / тестових даних у збірці
+appId: ${APP_ID}
+name: INS-02/03 Splash to Welcome, no debug UI
+tags: [checklist, INS-01, INS-02, INS-03, smoke]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: ".*(Stay Connected|Welcome to Cirqle|Create account).*"
+    timeout: 10000
+- takeScreenshot: INS-02_first_screen
+- assertNotVisible: ".*(Debug|DEBUG|Dev menu|Reload|Element Inspector|Redbox|LogBox).*"

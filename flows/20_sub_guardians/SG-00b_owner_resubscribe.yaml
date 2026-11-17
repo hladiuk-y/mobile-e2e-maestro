@@ -1,0 +1,39 @@
+# ВЛАСНИК (телефон): повернути план Basic після прострочки.
+# Логін -> якщо застосунок одразу показує вибір плану — купуємо Basic (choose_plan.yaml);
+# інакше Settings -> Subscription & Payments -> Basic -> Upgrade/Continue/Subscribe.
+# Перед запуском на Google-акаунті телефона НЕ має бути іншої активної тестової підписки.
+appId: ${APP_ID}
+name: SG-00b Owner buys Basic again
+tags: [sub-guardian, owner]
+---
+- runFlow: ../../subflows/guardian/login_any_state.yaml
+- runFlow:
+    when: { visible: "Choose a plan to continue" }
+    commands:
+      - runFlow: ../../subflows/onboarding/choose_plan.yaml
+- runFlow:
+    when: { visible: "Devices" }
+    commands:
+      - runFlow: ../../subflows/common/open_settings.yaml
+      - tapOn: "Subscription & Payments"
+      - waitForAnimationToEnd
+      - takeScreenshot: SG-00b_subscription_before
+      - runFlow:
+          when: { notVisible: ".*Active.*" }
+          commands:
+            - runFlow:
+                when: { visible: "Change plan" }
+                commands:
+                  - tapOn: "Change plan"
+            - scrollUntilVisible: { element: "Basic", direction: DOWN, centerElement: true, timeout: 20000 }
+            - tapOn: "Basic"
+            - scrollUntilVisible: { element: "Continue with selected plan|Upgrade|Subscribe", direction: DOWN, timeout: 20000, visibilityPercentage: 60 }
+            - tapOn: "Continue with selected plan|Upgrade|Subscribe"
+            - extendedWaitUntil: { visible: "Subscribe|You're already subscribed.*", timeout: 20000 }
+            - takeScreenshot: SG-00b_play_sheet
+            - assertNotVisible:
+                text: "You're already subscribed.*"
+                label: "На Google-акаунті телефона ще активна інша тестова підписка — скасуй її в Play Store і запусти знову"
+            - tapOn: "Subscribe"
+            - extendedWaitUntil: { visible: "Your Monthly Plan is Active|Let's connect your device|.*Active.*", timeout: 60000 }
+- takeScreenshot: SG-00b_after_purchase

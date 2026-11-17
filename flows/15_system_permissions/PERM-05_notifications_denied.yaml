@@ -1,0 +1,26 @@
+# Чекліст: NOT-05, NOT-06 — сповіщення вимкнені в системі
+# У застосунку немає тексту на кшталт "Notifications are turned off" — очікування користувача:
+# Notifications & Preferences підказує, що системні сповіщення вимкнені, і веде в налаштування
+appId: ${APP_ID}
+name: PERM-05 System notifications disabled
+tags: [checklist, permissions, improvement, NOT-05, NOT-06]
+---
+- runFlow: ../../subflows/common/login.yaml
+- stopApp
+- launchApp:
+    stopApp: true
+    permissions:
+      notifications: deny
+# системні запити можуть іти один за одним — відхиляємо всі
+- repeat:
+    while: { visible: "Don.t allow" }
+    times: 4
+    commands:
+      - tapOn: "Don.t allow"
+      - waitForAnimationToEnd
+- extendedWaitUntil: { visible: "Activity", timeout: 30000 }
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Notifications & Preferences"
+- waitForAnimationToEnd
+- takeScreenshot: PERM-05_prefs
+- assertVisible: "(?i).*(notifications are (off|disabled|turned off)|open settings|system settings).*"

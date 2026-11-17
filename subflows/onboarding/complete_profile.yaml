@@ -1,0 +1,21 @@
+# Complete your profile -> Congrats -> Let's go (якщо цей екран є)
+# після згоди може одразу йти вибір плану — тоді екран профілю пропускаємо
+# Потрібно: FULL_NAME
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Complete your profile|Choose a plan to continue|Let's connect your device"
+    timeout: 15000
+- runFlow:
+    when: { visible: "Complete your profile" }
+    commands:
+      - tapOn: "Enter your full name"
+      - inputText: ${FULL_NAME}
+      - hideKeyboard
+      - tapOn:
+          text: "Complete profile"
+          below: "Full name"
+      - extendedWaitUntil:
+          visible: "Congrats.*"
+          timeout: 15000
+      - tapOn: "Let's go"

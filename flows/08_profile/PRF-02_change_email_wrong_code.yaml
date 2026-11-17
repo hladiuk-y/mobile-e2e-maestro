@@ -1,0 +1,25 @@
+# PRF-02: зміна email підтверджується кодом; невірний код відхиляється
+# ПЕРЕВІРИТИ: як на Android відкривається зміна email
+appId: ${APP_ID}
+name: PRF-02 Change email - wrong code rejected
+tags: [checklist, PRF-02]
+---
+- runScript: ../../scripts/mail_create.js
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/change_email_start.yaml
+- tapOn: "(?i).*6-digit code.*"
+- inputText: "000000"
+- hideKeyboard
+- tapOn: "Confirm"
+- extendedWaitUntil: { visible: ".*(invalid|incorrect|not valid|expired).*", timeout: 15000 }
+- takeScreenshot: PRF-02_wrong_code
+- back
+- runFlow:
+    when: { notVisible: "Profile Information" }
+    commands:
+      - runFlow:
+          when: { notVisible: "Profile & Account" }
+          commands:
+            - runFlow: ../../subflows/common/open_settings.yaml
+      - tapOn: "Profile & Account"
+- assertVisible: ${EMAIL}

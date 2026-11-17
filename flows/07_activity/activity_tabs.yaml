@@ -1,0 +1,25 @@
+# Чекліст: Activity — Feed / Map / Report відкриваються, порожній стан, фільтр
+appId: ${APP_ID}
+name: Activity tabs
+tags: [activity, checklist, ALR-04]
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: "Activity"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Feed"
+- assertVisible: "Activity for:.*"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Map"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+# без подій карти немає, лише "No activity data"
+- assertVisible: "(Satellite|No activity data)"
+- tapOn: "Report"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- takeScreenshot: activity_report
+- tapOn: "Feed"
+- runFlow:
+    when:
+      visible: "No activity data"
+    commands:
+      - tapOn: ".*Adjust filter"
+      - takeScreenshot: activity_filter

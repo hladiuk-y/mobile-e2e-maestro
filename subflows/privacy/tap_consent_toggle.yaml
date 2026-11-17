@@ -1,0 +1,13 @@
+# Тапає перемикач згоди на екрані Data Sharing Permissions за координатами.
+# Чому не rightOf: Maestro для rightOf "Consent to AI-based.*" брав тогл Location (найближчий
+# праворуч-вгорі), а на Samsung праворуч від опису Location ще й є ручка "Edge panels",
+# тож тап ішов у системну панель. Екран не скролиться, позиції тоглів сталі (1080x2316).
+# Потрібно: CONSENT_DESC (regex опису) — за ним визначаємо, який тогл.
+appId: ${APP_ID}
+---
+- evalScript: ${output.togglePoint = '82%,64%'}
+- evalScript: ${/collection/i.test(CONSENT_DESC) && (output.togglePoint = '82%,21%')}
+- evalScript: ${/audio recording/i.test(CONSENT_DESC) && (output.togglePoint = '82%,42%')}
+- assertVisible: "Data Sharing Permissions"
+- tapOn:
+    point: ${output.togglePoint}

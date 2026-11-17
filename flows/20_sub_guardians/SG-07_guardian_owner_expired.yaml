@@ -1,0 +1,16 @@
+# SG-07 (емулятор): підписка власника закінчилась -> гардіан бачить "The device owner's subscription has expired",
+# без пейволу і без переходу на вибір плану. Гардіан G_EMAIL уже прийняв інвайт.
+appId: ${APP_ID}
+name: SG-07 Owner plan expired - guardian sees the owner-expired message
+tags: [sub-guardian, guardian, expired]
+---
+- runFlow: { file: ../../subflows/guardian/login_any_state.yaml, env: { EMAIL: "${G_EMAIL}" } }
+- runFlow:
+    when: { visible: "Devices" }
+    commands:
+      - tapOn: "Devices"
+      - waitForAnimationToEnd
+- extendedWaitUntil: { visible: ".*owner's subscription has expired.*|Choose a plan to continue|Choose Your Plan", timeout: 30000 }
+- takeScreenshot: SG-07_guardian_owner_expired
+- assertNotVisible: { text: "Choose a plan to continue|Choose Your Plan", label: "SG-07: гардіану відкрився пейвол замість повідомлення про підписку власника" }
+- assertVisible: "The device owner's subscription has expired"

@@ -1,0 +1,18 @@
+# Чекліст: CON-04, SET-03 — вимкнення згоди AI Processing має показувати шторку з наслідками, як Location / Audio
+appId: ${APP_ID}
+name: PRV-03 Disable AI Processing consent
+tags: [checklist, consent, privacy, mailbox, CON-04, SET-03]
+onFlowComplete:
+  - runFlow: ../../subflows/privacy/restore_consents.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/restore_consents.yaml
+- runFlow: ../../subflows/privacy/open_data_sharing.yaml
+- runFlow:
+    file: ../../subflows/privacy/tap_consent_toggle.yaml
+    env:
+      CONSENT_DESC: "Consent to AI-based.*"
+- waitForAnimationToEnd
+- takeScreenshot: PRV-03_after_tap
+- assertVisible: "If you disable this permission:"
+- assertVisible: "Disable AI.*\\?"

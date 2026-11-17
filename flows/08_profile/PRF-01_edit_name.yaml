@@ -1,0 +1,25 @@
+# PRF-01: редагування імені зберігається і відображається
+appId: ${APP_ID}
+name: PRF-01 Edit profile name
+tags: [checklist, PRF-01]
+env:
+  NEW_NAME: AutotestEdit
+  ORIGINAL_NAME: Autotest
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/common/open_settings.yaml
+- tapOn: "Profile & Account"
+- tapOn: { below: "Name", above: "Email", index: 0 }
+- eraseText
+- inputText: ${NEW_NAME}
+- hideKeyboard
+- tapOn: { text: "(Save|Save changes)", optional: true }
+- back
+- tapOn: "Profile & Account"
+- assertVisible: ${NEW_NAME}
+# Повертаємо
+- tapOn: ${NEW_NAME}
+- eraseText
+- inputText: ${ORIGINAL_NAME}
+- hideKeyboard
+- tapOn: { text: "(Save|Save changes)", optional: true }

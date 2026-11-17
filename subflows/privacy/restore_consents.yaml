@@ -1,0 +1,11 @@
+# Вмикає всі три згоди (Location, Audio, AI) з підтвердженням через лист.
+# Потрібно: EMAIL, MAIL_PASSWORD (скринька mail.tm тестового акаунта)
+appId: ${APP_ID}
+---
+- runFlow: ../common/mailbox_login.yaml
+- evalScript: ${output.lastMsgCreatedAt = new Date().toISOString()}
+- runFlow: open_data_sharing.yaml
+- runFlow: { file: ensure_consent_on.yaml, env: { CONSENT_DESC: "Consent to the collection.*" } }
+- runFlow: { file: ensure_consent_on.yaml, env: { CONSENT_DESC: "Consent to audio recording.*" } }
+- runFlow: { file: ensure_consent_on.yaml, env: { CONSENT_DESC: "Consent to AI-based.*" } }
+- takeScreenshot: consents_restored

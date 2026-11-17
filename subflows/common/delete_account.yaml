@@ -1,0 +1,19 @@
+# Видалення акаунта: аватар -> Profile & Account -> Delete Account -> Delete profile
+# Потрібно: AVATAR (ініціали в правому верхньому куті, напр. "AU" для імені "Autotest")
+appId: ${APP_ID}
+---
+- tapOn: ${AVATAR}
+- tapOn: "Profile & Account"
+- scrollUntilVisible:
+    element: "Delete Account"
+    direction: DOWN
+- tapOn: "Delete Account"
+- extendedWaitUntil:
+    visible: "Delete your profile?"
+    timeout: 10000
+- assertVisible: ".*permanently deleted.*"
+- tapOn: "Delete profile"
+# Після видалення очікуємо екран Welcome
+- extendedWaitUntil:
+    visible: "Create account"
+    timeout: 20000

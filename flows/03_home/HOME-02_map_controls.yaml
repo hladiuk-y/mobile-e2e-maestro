@@ -1,0 +1,25 @@
+appId: ${APP_ID}
+name: HOME-02 Map controls on Home
+tags: [home, map, checklist, HLT-02]
+# Satellite вмикається/вимикається, Hide zones <-> Show zones, кнопка розгортання карти
+---
+- runFlow: ../../subflows/common/login.yaml
+- tapOn: { text: "Home", leftOf: "Chat" }
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- scrollUntilVisible: { element: "Satellite", direction: DOWN, timeout: 20000 }
+- tapOn: "Satellite"
+- waitForAnimationToEnd
+- takeScreenshot: HOME-02_satellite_on
+- tapOn: "Satellite"
+- tapOn: "Hide zones"
+- extendedWaitUntil: { visible: "Show zones", timeout: 5000 }
+- tapOn: "Show zones"
+- extendedWaitUntil: { visible: "Hide zones", timeout: 5000 }
+# розгортання карти (іконка праворуч від Hide zones)
+# кнопка розгортання карти праворуч від Hide zones має accessibility-мітку "My Location"
+# (rightOf "Hide zones" влучав у системну кнопку Back)
+- tapOn: "My Location"
+- waitForAnimationToEnd
+- takeScreenshot: HOME-02_expanded
+- assertVisible: "Satellite"
+- tapOn: "My Location"

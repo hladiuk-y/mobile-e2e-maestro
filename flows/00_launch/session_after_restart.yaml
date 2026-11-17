@@ -1,0 +1,16 @@
+# Чекліст: INS — Force-quit і повторний запуск, сесія відновлюється
+#          AUTH — Сесія переживає перезапуск додатка
+appId: ${APP_ID}
+name: Session survives app restart
+tags: [launch, auth, smoke, checklist, INS-05, AUTH-07, XFN-03]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+---
+- runFlow: ../../subflows/common/login.yaml
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Activity"
+    timeout: 20000
+- assertNotVisible: "Create account"

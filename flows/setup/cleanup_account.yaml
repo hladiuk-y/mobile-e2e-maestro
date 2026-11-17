@@ -1,0 +1,23 @@
+# ПРИБИРАННЯ: видаляє з тестового акаунта всі тестові пристрої й зони,
+# які могли лишитися після обірваних прогонів. Запускати перед повним прогоном:
+#   maestro test -e EMAIL=$QA_EMAIL -e PASSWORD=$QA_PASSWORD -e AVATAR=$QA_AVATAR flows/setup/cleanup_account.yaml
+appId: ${APP_ID}
+name: SETUP - cleanup test account
+tags: [setup, cleanup]
+---
+- runFlow: ../../subflows/common/login.yaml
+# Пристрої
+- runFlow: { file: ../../subflows/devices/unpair_device.yaml, env: { CHILD_NAME: "AutoKid.*" } }
+- runFlow: { file: ../../subflows/devices/unpair_device.yaml, env: { CHILD_NAME: "KidOne" } }
+- runFlow: { file: ../../subflows/devices/unpair_device.yaml, env: { CHILD_NAME: "KidTwo" } }
+- runFlow: { file: ../../subflows/devices/unpair_device.yaml, env: { CHILD_NAME: "Kid" } }
+# пристрій "Test", доданий вручну з іншого телефона
+- runFlow: { file: ../../subflows/devices/unpair_device.yaml, env: { CHILD_NAME: "Test" } }
+- tapOn: "Devices"
+- tapOn: "All"
+- takeScreenshot: cleanup_devices
+# Зони
+- runFlow: { file: ../../subflows/zones/delete_all_test_zones.yaml }
+# зона "Test", створена вручну
+- runFlow: { file: ../../subflows/zones/delete_zone.yaml, env: { ZONE_NAME: "Test" } }
+- takeScreenshot: cleanup_zones

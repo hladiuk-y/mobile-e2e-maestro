@@ -1,0 +1,9 @@
+# Закриває шторку "Zone limit reached" тапом по затемненню над нею.
+# НЕ Back (може закрити екран) і НЕ кнопку "Upgrade to Pro" (відкриває підписку).
+appId: ${APP_ID}
+---
+- runFlow:
+    when: { visible: "Zone limit reached" }
+    commands:
+      - tapOn: { point: "50%,25%" }
+      - waitForAnimationToEnd

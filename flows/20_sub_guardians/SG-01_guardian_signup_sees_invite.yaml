@@ -1,0 +1,15 @@
+# SG-01 (емулятор): новий користувач, якого запросили, після реєстрації бачить запрошення, а не вибір плану
+# ПЕРЕВІРИТИ: точний текст екрана запрошення (поки шукаємо будь-що з "invit")
+appId: ${APP_ID}
+name: SG-01 Invited new user sees the invitation, not plan selection
+tags: [sub-guardian, guardian, mailbox]
+---
+- runFlow: ../../subflows/guardian/guardian_signup.yaml
+- takeScreenshot: SG-01_after_signup
+- assertNotVisible:
+    text: "Choose a plan to continue"
+    label: "SG-01: запрошеному гардіану показали вибір плану замість запрошення"
+- assertVisible:
+    text: ".*[Ii]nvit.*"
+    label: "SG-01: після реєстрації немає пропозиції прийняти запрошення"
+- assertVisible: ".*(Accept|Join).*"

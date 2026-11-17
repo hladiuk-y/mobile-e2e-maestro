@@ -1,0 +1,46 @@
+# Дозавершує онбординг, якщо create_mailbox_account.yaml упав ПІСЛЯ покупки плану
+# (акаунт і скринька вже створені, креди вже в лозі — ./scripts/save_creds.sh їх підхопить).
+# Запускати з відкритим застосунком на тому екрані, де зупинився тест, ПІСЛЯ save_creds.sh + source ~/.zshrc:
+#   maestro test -e EMAIL="$QA_EMAIL" -e MAIL_PASSWORD="$QA_MAIL_PASSWORD" flows/setup/finish_onboarding.yaml
+appId: ${APP_ID}
+name: SETUP - finish onboarding after a failed setup
+tags: [setup]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+---
+- launchApp:
+    stopApp: false
+# кнопка на шторці успіху тепер "Back to app"; профіль може з'явитися після оплати
+- runFlow:
+    when:
+      visible: "Your Monthly Plan is Active"
+    commands:
+      - scrollUntilVisible:
+          element: "Continue|Back to app"
+          direction: DOWN
+          timeout: 20000
+          visibilityPercentage: 60
+          centerElement: true
+      - tapOn: "Continue|Back to app"
+# після оплати застосунок знову показує "Check your inbox or SMS" — потрібен доступ до пошти
+- runFlow: ../../subflows/common/mailbox_login.yaml
+- runFlow: ../../subflows/signup/consent_again_after_purchase.yaml
+- runFlow:
+    when: { visible: "Complete your profile" }
+    commands:
+      - runFlow: { file: ../../subflows/onboarding/complete_profile.yaml, env: { FULL_NAME: Autotest } }
+# після оплати і повторної згоди застосунок знову показує вибір плану — пробуємо ще раз
+# (Google Play відповість "already subscribed" -> Restore, див. choose_plan.yaml)
+- runFlow:
+    when: { visible: "Choose a plan to continue" }
+    commands:
+      - takeScreenshot: SETUP_plan_selection_again_after_purchase
+      - runFlow: ../../subflows/onboarding/choose_plan.yaml
+- runFlow:
+    when: { visible: "Complete your profile" }
+    commands:
+      - runFlow: { file: ../../subflows/onboarding/complete_profile.yaml, env: { FULL_NAME: Autotest } }
+- runFlow: ../../subflows/onboarding/pair_mock_device.yaml
+- runFlow: ../../subflows/onboarding/skip_zone_and_guardian.yaml
+- runFlow: ../../subflows/devices/unpair_device.yaml

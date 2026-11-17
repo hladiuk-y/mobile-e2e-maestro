@@ -1,0 +1,18 @@
+# CGT-01: груповий чат, коли пристрій є (порівняти з CHT-11 без пристрою)
+appId: ${APP_ID}
+name: CGT-01 Group chat with paired device
+tags: [checklist, CGT-01, chat, mock]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: "Chat"
+- tapOn: "Groups"
+- tapOn: ".*Create a group"
+- waitForAnimationToEnd
+- takeScreenshot: CGT-01_create_group_with_device
+- assertVisible: ".*(Choose who this group is based on|Add group.s members).*"

@@ -1,0 +1,32 @@
+# Чекліст: Zones / Basic vs Premium — на Basic доступно ВСЬОГО 3 зони (Safe і Panic разом)
+# Передумова: акаунт на Basic і без зон
+appId: ${APP_ID}
+name: Zone limits on Basic plan
+tags: [zones, limits, checklist, ZON-05, SUB-07]
+onFlowComplete:
+  - runFlow: { file: ../../subflows/zones/delete_zone.yaml, env: { ZONE_NAME: AutoSafe1 } }
+  - runFlow: { file: ../../subflows/zones/delete_zone.yaml, env: { ZONE_NAME: AutoSafe2 } }
+  - runFlow: { file: ../../subflows/zones/delete_zone.yaml, env: { ZONE_NAME: AutoSafe3 } }
+  - runFlow: ../../subflows/zones/delete_all_test_zones.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+# прибираємо тестові зони від попередніх прогонів
+- runFlow: ../../subflows/zones/delete_all_test_zones.yaml
+- runFlow: ../../subflows/common/open_zones.yaml
+- runFlow: { file: ../../subflows/zones/create_zone.yaml, env: { ZONE_NAME: AutoSafe1, ZONE_TYPE: Safe, ZONE_RADIUS: "50" } }
+- extendedWaitUntil: { visible: AutoSafe1, timeout: 20000 }
+- runFlow: { file: ../../subflows/zones/create_zone.yaml, env: { ZONE_NAME: AutoSafe2, ZONE_TYPE: Safe, ZONE_RADIUS: "50" } }
+- extendedWaitUntil: { visible: AutoSafe2, timeout: 20000 }
+# На Basic ВСЬОГО 3 зони (Safe і Panic разом)
+- runFlow: { file: ../../subflows/zones/create_zone.yaml, env: { ZONE_NAME: AutoPanic1, ZONE_TYPE: Panic, ZONE_RADIUS: "50" } }
+- extendedWaitUntil: { visible: AutoPanic1, timeout: 20000 }
+# 4-та зона (будь-якого типу): очікуємо повідомлення про ліміт — одразу або після збереження форми
+- tapOn: "Create new zone"
+- waitForAnimationToEnd
+- runFlow:
+    when: { notVisible: "Zone limit reached" }
+    commands:
+      - runFlow: { file: ../../subflows/zones/create_zone_form_only.yaml, env: { ZONE_NAME: AutoSafe4, ZONE_TYPE: Safe, ZONE_RADIUS: "50" } }
+- extendedWaitUntil: { visible: ".*(Zone limit reached|limit|Limit).*", timeout: 20000 }
+- assertVisible: ".*Premium.*"
+- takeScreenshot: zone_limit_message

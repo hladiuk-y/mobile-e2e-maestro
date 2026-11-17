@@ -1,0 +1,57 @@
+# PRF-11: новий акаунт -> мінімальний онбординг (без пристрою) -> видалення акаунта -> що після видалення
+# Перевіряє, що після Delete profile застосунок не падає.
+# Акаунт одноразовий (нова скринька mail.tm), основний тестовий акаунт не зачіпається.
+# Потрібна тестова підписка Google Play (license tester) — у кінці скасовується.
+appId: ${APP_ID}
+name: PRF-11 Sign up and delete account
+tags: [checklist, PRF-06, destructive-own-account]
+env:
+  PASSWORD: ${NEW_ACCOUNT_PASSWORD}
+  FULL_NAME: Autotest
+  AVATAR: AU
+onFlowComplete:
+  - runFlow: ../../subflows/common/cancel_play_subscription.yaml
+---
+# 1. Реєстрація нового акаунта
+- runFlow: ../../subflows/signup/to_complete_profile.yaml
+- evalScript: ${console.log('=== PRF-11 ACCOUNT === ' + output.email)}
+- runFlow: ../../subflows/onboarding/complete_profile.yaml
+- runFlow: ../../subflows/onboarding/choose_plan.yaml
+# 2. Онбординг без пристрою
+- extendedWaitUntil: { visible: "Let's connect your device", timeout: 15000 }
+- tapOn: "Skip for now"
+- runFlow: ../../subflows/onboarding/skip_zone_and_guardian.yaml
+- takeScreenshot: PRF-11_01_home_new_account
+
+# 3. Видалення акаунта
+- tapOn: ${AVATAR}
+- tapOn: "Profile & Account"
+- scrollUntilVisible: { element: "Delete Account", direction: DOWN }
+- tapOn: "Delete Account"
+- extendedWaitUntil: { visible: "Delete your profile\\?", timeout: 10000 }
+- takeScreenshot: PRF-11_02_delete_dialog
+- tapOn: "Delete profile"
+# Якщо з'явиться крок з кодом — фіксуємо скріном, далі тест впаде на очікуванні Welcome
+- waitForAnimationToEnd
+- takeScreenshot: PRF-11_03_after_delete_tap
+
+# 4. Після видалення: очікуємо Welcome без крашу
+- extendedWaitUntil: { visible: "Create account", timeout: 20000 }
+- takeScreenshot: PRF-11_04_welcome
+- assertNotVisible: { text: ".*(keeps stopping|has stopped|isn't responding).*", label: "Системний діалог краша" }
+
+# 5. Перезапуск: сесії немає, видалений акаунт не логіниться
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: "Create account|Sign In", timeout: 20000 }
+- assertNotVisible: "Activity"
+- tapOn: "Sign In"
+- extendedWaitUntil: { visible: "Forgot password\\?", timeout: 10000 }
+- tapOn: "Enter your email address"
+- inputText: ${output.email}
+- tapOn: "Enter your password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: { text: "Sign In", below: "Forgot password\\?" }
+- waitForAnimationToEnd
+- takeScreenshot: PRF-11_05_login_deleted
+- assertNotVisible: { text: "Activity", label: "Видалений акаунт не має логінитись" }

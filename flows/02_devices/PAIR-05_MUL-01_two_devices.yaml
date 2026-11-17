@@ -1,0 +1,20 @@
+# PAIR-05 / MUL-01: другий пристрій без відв'язки першого, обидва в списку
+# MUL-02 (ліміт 2 на Basic) повністю не перевірити: моків лише два
+appId: ${APP_ID}
+name: PAIR-05/MUL-01 Two devices on one account
+tags: [checklist, PAIR-05, MUL-01, MUL-02, devices, mock]
+onFlowComplete:
+  - runFlow: { file: ../../subflows/devices/unpair_device.yaml, env: { CHILD_NAME: KidOne } }
+  - runFlow: { file: ../../subflows/devices/unpair_device.yaml, env: { CHILD_NAME: KidTwo } }
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: { file: ../../subflows/devices/pair_mock_from_devices_tab.yaml, env: { MOCK_DEVICE: ${MOCK_DEVICE}, CHILD_NAME: KidOne, CHILD_AGE: "6" } }
+- runFlow: { file: ../../subflows/devices/pair_mock_from_devices_tab.yaml, env: { MOCK_DEVICE: ${MOCK_DEVICE_2}, CHILD_NAME: KidTwo, CHILD_AGE: "9" } }
+- tapOn: "Devices"
+- tapOn: "All"
+- assertVisible: "KidOne"
+- assertVisible: "KidTwo"
+- tapOn:
+    text: "Home"
+    leftOf: "Chat"
+- takeScreenshot: MUL-01_home_two_devices

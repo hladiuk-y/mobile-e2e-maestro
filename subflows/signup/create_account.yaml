@@ -1,0 +1,32 @@
+# Чистий запуск + заповнення Create Account
+# Потрібно: output.email (з mail_create.js), PASSWORD
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: "Skip"
+    commands:
+      - tapOn: "Skip"
+- tapOn: "Create account"
+- extendedWaitUntil:
+    visible: "Create Account"
+    timeout: 10000
+- tapOn: "Enter your email address"
+- eraseText: 80
+- inputText: ${output.email}
+- tapOn: "Create a strong password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- waitForAnimationToEnd
+- tapOn:
+    text: "Repeat a strong password"
+    below: "Repeat password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Create account"
+    below: "Repeat password"

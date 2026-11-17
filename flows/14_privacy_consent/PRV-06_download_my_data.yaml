@@ -1,0 +1,50 @@
+# Чекліст: SET-04 — Download My Data (Request Data Report): вибір даних -> формат -> підтвердження
+appId: ${APP_ID}
+name: PRV-06 Download my data
+tags: [checklist, privacy, reports, SET-04]
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/privacy/open_privacy.yaml
+- scrollUntilVisible: { element: "Download My Data", direction: DOWN }
+- tapOn: "Download My Data"
+- extendedWaitUntil: { visible: "Request Data Report", timeout: 15000 }
+- assertVisible: "Account and Profile Info.*"
+- assertVisible: "Location history"
+# Без вибору даних кнопка не веде далі
+- scrollUntilVisible: { element: "Download (selected|my) data", direction: DOWN }
+- tapOn: "Download (selected|my) data"
+- waitForAnimationToEnd
+- runFlow:
+    when: { visible: "Choose format" }
+    commands:
+      - takeScreenshot: PRV-06_no_selection_opened_format
+- runFlow:
+    when: { visible: "Choose format" }
+    commands:
+      - back
+# Вибираємо 2 пункти
+- runFlow: ../../subflows/privacy/select_data_report_items.yaml
+- scrollUntilVisible: { element: "Download (selected|my) data", direction: DOWN }
+- waitForAnimationToEnd
+- tapOn: "Download (selected|my) data"
+# вручну працює; в автопрогоні тап інколи не спрацьовував (кнопка ще бліда) — чекаємо і тапаємо повторно
+- runFlow:
+    when: { notVisible: "Choose format|We're preparing your data|Your data report is being prepared" }
+    commands:
+      - waitForAnimationToEnd
+      - tapOn: "Download (selected|my) data"
+# вибору формату може не бути — тоді експорт стартує одразу
+- extendedWaitUntil: { visible: "Choose format|We're preparing your data|Your data report is being prepared", timeout: 15000 }
+- runFlow:
+    when: { visible: "Choose format" }
+    commands:
+      - assertVisible: "PDF"
+      - assertVisible: "Excel"
+      - tapOn: "PDF"
+      - tapOn: { text: "Download (selected|my) data", below: "Excel" }
+- extendedWaitUntil:
+    visible: "(We're preparing your data|Your data report is being prepared)"
+    timeout: 20000
+- assertNotVisible: "Failed to request data export"
+- takeScreenshot: PRV-06_preparing
+- tapOn: "Got it"

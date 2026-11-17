@@ -1,0 +1,38 @@
+# Вмикає згоду, якщо вона вимкнена (з підтвердженням через лист). Стан перемикача в UI не читається
+# (кастомний тогл без checked), тому визначаємо його за реакцією на тап:
+#   шторка "If you disable this permission:" -> згода була ON -> закриваємо шторку X;
+#   Kids Safety & Privacy Policy -> згода була OFF -> приймаємо політику й підтверджуємо листом;
+#   нічого (AI Processing вимикається без шторки) -> тапаємо ще раз -> політика -> приймаємо.
+# Потрібно: CONSENT_DESC (опис під назвою згоди, regex), mailbox_login уже виконано (output.mailToken)
+appId: ${APP_ID}
+---
+- evalScript: ${output.consentState = 'unknown'}
+- runFlow: tap_consent_toggle.yaml
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "If you disable this permission:"
+    commands:
+      - evalScript: ${output.consentState = 'on'}
+      - runFlow: close_disable_sheet.yaml
+- runFlow:
+    when:
+      true: ${output.consentState == 'unknown'}
+      notVisible: "Kids Safety & Privacy Policy"
+    commands:
+      - runFlow: tap_consent_toggle.yaml
+      - waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Kids Safety & Privacy Policy"
+    commands:
+      - scrollUntilVisible:
+          element: "I have read and agree.*"
+          direction: DOWN
+          timeout: 40000
+          visibilityPercentage: 60
+          centerElement: true
+      - tapOn: "I have read and agree.*"
+      - tapOn: "Accept"
+      - runFlow: confirm_consent_via_mail.yaml
+      - runFlow: open_data_sharing.yaml

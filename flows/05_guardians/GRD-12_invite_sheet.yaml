@@ -1,0 +1,40 @@
+appId: ${APP_ID}
+name: GRD-12 Invite guardian sheet fields and validation
+tags: [guardians, mock, checklist, GRD-01, GRD-10]
+env:
+  CHILD_NAME: AutoKid
+  CHILD_AGE: "7"
+onFlowComplete:
+  - runFlow: ../../subflows/devices/unpair_device.yaml
+---
+- runFlow: ../../subflows/common/login.yaml
+- runFlow: ../../subflows/devices/pair_mock_from_devices_tab.yaml
+- tapOn: "More"
+- runFlow: ../../subflows/common/dismiss_policy.yaml
+- tapOn: "Guardians"
+- tapOn: ".*Invite guardian"
+- extendedWaitUntil: { visible: "Invite guardian", timeout: 10000 }
+- assertVisible: "Email or phone"
+- assertVisible: "Choose the device"
+- assertVisible: "All|AutoKid.*"
+- assertVisible: ${CHILD_NAME}
+# порожнє поле -> кнопка неактивна
+- assertVisible: { text: "Send invite", enabled: false }
+# невалідне значення -> кнопка лишається неактивною
+- tapOn: { below: "Email or phone", index: 0 }
+- inputText: "abc"
+- hideKeyboard
+# тапаємо дитину саме в шторці (не в списку за нею)
+- runFlow:
+    when: { visible: "Choose the device" }
+    commands:
+      - tapOn: { text: "${CHILD_NAME}", below: "Choose the device" }
+- assertVisible: { text: "Send invite", enabled: false }
+# валідний email + пристрій -> кнопка активна (не надсилаємо)
+- eraseText: 10
+- inputText: "qa.invite.check@example.com"
+- hideKeyboard
+- assertVisible: { text: "Send invite", enabled: true }
+- takeScreenshot: GRD-12_valid
+- tapOn: { rightOf: "Invite guardian" }
+- assertNotVisible: "Choose the device"

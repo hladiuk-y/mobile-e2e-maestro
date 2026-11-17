@@ -1,0 +1,16 @@
+# Чекліст: AUTH — без інтернету сесія зберігається, є повідомлення про офлайн
+appId: ${APP_ID}
+name: Offline relaunch keeps session
+tags: [offline, checklist, XFN-01]
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../../subflows/common/login.yaml
+- setAirplaneMode: enabled
+- stopApp
+- launchApp
+- waitForAnimationToEnd
+- takeScreenshot: offline_relaunch
+- assertNotVisible: "Create account"
+- assertVisible: "Activity"
+- assertVisible: ".*(offline|no internet|connection).*"
